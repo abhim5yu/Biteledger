@@ -1,0 +1,41 @@
+name: Auto Extract ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract uploaded zip files
+        run: |
+          zips=$(git ls-files '*.zip')
+          [ -z "$zips" ] && echo "No zip found" && exit 0
+          for z in $zips; do
+            echo "Extracting $z"
+            tmp=$(mktemp -d)
+            unzip -q "$z" -d "$tmp"
+            rm -rf "$tmp/__MACOSX"
+            # strip a single top-level folder (e.g. BiteLedger/)
+            top=$(find "$tmp" -mindepth 1 -maxdepth 1)
+            if [ "$(echo "$top" | wc -l)" -eq 1 ] && [ -d "$top" ]; then src="$top"; else src="$tmp"; fi
+            rsync -a --exclude '.git/' --exclude '.github/' "$src"/ ./
+            git rm -q "$z"
+          done
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Nothing to commit" && exit 0
+          git commit -m "Auto-extract uploaded zip"
+          git push
