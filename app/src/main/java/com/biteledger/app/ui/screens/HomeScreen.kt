@@ -1,6 +1,10 @@
 package com.biteledger.app.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,11 +13,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -49,62 +58,205 @@ fun HomeScreen(
     onSettings: () -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf("All") }
     val submit = {
         if (name.isNotBlank()) {
             onAdd(name)
             name = ""
         }
     }
+    val visibleFriends = when (filter) {
+        "Owed" -> friends.filter { it.owed > 0 }
+        "Settled" -> friends.filter { it.owed <= 0 }
+        else -> friends
+    }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(top = 40.dp, bottom = 88.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        item {
-            Row(
-                Modifier.fillMaxWidth().padding(bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                BiteTitle()
-                GearButton(onSettings)
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp),
+            contentPadding = PaddingValues(top = 24.dp, bottom = 112.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            item {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text(
+                            "BiteLedger",
+                            fontSize = 30.sp,
+                            lineHeight = 36.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-1.1).sp,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Text(
+                            "Your shared food expenses",
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    GearButton(onSettings)
+                }
             }
-        }
-        item {
-            BiteCard(glow = true) {
-                Text(
-                    "Total owed to you",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+
+            item {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    listOf("All", "Owed", "Settled").forEach { option ->
+                        FilterChip(
+                            label = option,
+                            selected = filter == option,
+                            onClick = { filter = option }
+                        )
+                    }
+                }
+            }
+
+            item {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(
+                        "Total owed to you",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    BigAmount(total)
+                    Spacer(Modifier.height(12.dp))
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(MaterialTheme.colorScheme.outline)
+                    )
+                }
+            }
+
+            item {
+                BiteInputBar(
+                    value = name,
+                    onValueChange = { name = it },
+                    placeholder = "Add a friend's name",
+                    actionLabel = "Add",
+                    onSubmit = { submit() },
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
                 )
-                Spacer(Modifier.height(6.dp))
-                BigAmount(total)
+            }
+
+            item {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        "Your people",
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.5).sp,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        "${visibleFriends.size} people",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            if (visibleFriends.isEmpty()) {
+                item {
+                    EmptyFriendsState(
+                        hasFriends = friends.isNotEmpty(),
+                        filter = filter
+                    )
+                }
+            } else {
+                items(visibleFriends, key = { row -> row.friend.id }) { row ->
+                    FriendItem(row, onQuick, onOpen)
+                }
             }
         }
-        item {
-            BiteInputBar(
-                value = name,
-                onValueChange = { name = it },
-                placeholder = "Friend's name",
-                actionLabel = "Add",
-                onSubmit = { submit() },
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+
+        BottomNavigation(
+            modifier = Modifier.align(Alignment.BottomCenter),
+            onHome = { filter = "All" },
+            onPeople = { filter = "Owed" },
+            onSettings = onSettings
+        )
+    }
+}
+
+@Composable
+private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(13.dp)
+    val border = if (selected) MaterialTheme.colorScheme.onBackground
+        else MaterialTheme.colorScheme.outline
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = if (selected) MaterialTheme.colorScheme.surfaceVariant
+            else MaterialTheme.colorScheme.background,
+        border = androidx.compose.foundation.BorderStroke(
+            if (selected) 1.5.dp else 1.dp,
+            border
+        )
+    ) {
+        Text(
+            label,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 11.dp),
+            fontSize = 14.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+    }
+}
+
+@Composable
+private fun EmptyFriendsState(hasFriends: Boolean, filter: String) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 30.dp, bottom = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            Modifier
+                .size(112.dp)
+                .clip(RoundedCornerShape(30.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(30.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                if (hasFriends) "✓" else "₹",
+                fontSize = 42.sp,
+                fontWeight = FontWeight.Medium,
+                color = accentColor()
             )
         }
-        if (friends.isEmpty()) {
-            item {
-                Text(
-                    "Add your first friend above",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-            }
-        }
-        items(friends, key = { row -> row.friend.id }) { row ->
-            FriendItem(row, onQuick, onOpen)
-        }
+        Spacer(Modifier.height(24.dp))
+        Text(
+            if (hasFriends) "Nothing in this filter" else "Start your BiteLedger",
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.6).sp,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            if (hasFriends) "Try another filter to see your people."
+            else "Add a friend above to start tracking shared food expenses.",
+            modifier = Modifier.padding(horizontal = 18.dp),
+            fontSize = 14.sp,
+            lineHeight = 21.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -113,10 +265,13 @@ private fun FriendItem(row: FriendRow, onQuick: (Long) -> Unit, onOpen: (Long) -
     val name = displayName(row.friend.name)
     val statusColor =
         if (row.owed != 0) accentColor() else MaterialTheme.colorScheme.onSurfaceVariant
-    BiteCard(onClick = { onOpen(row.friend.id) }, padding = 16.dp) {
+    BiteCard(
+        onClick = { onOpen(row.friend.id) },
+        padding = 15.dp
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(name)
-            Spacer(Modifier.width(12.dp))
+            Avatar(name, size = 44.dp)
+            Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     name,
@@ -124,6 +279,7 @@ private fun FriendItem(row: FriendRow, onQuick: (Long) -> Unit, onOpen: (Long) -
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
+                Spacer(Modifier.height(3.dp))
                 Text(statusText(row.owed), fontSize = 13.sp, color = statusColor)
             }
             Spacer(Modifier.width(8.dp))
@@ -133,5 +289,67 @@ private fun FriendItem(row: FriendRow, onQuick: (Long) -> Unit, onOpen: (Long) -
                 AccentButton("+ ₹25", onClick = { onQuick(row.friend.id) })
             }
         }
+    }
+}
+
+@Composable
+private fun BottomNavigation(
+    modifier: Modifier = Modifier,
+    onHome: () -> Unit,
+    onPeople: () -> Unit,
+    onSettings: () -> Unit
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 10.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            NavigationItem("⌂", "Home", selected = true, onClick = onHome)
+            NavigationItem("♧", "People", selected = false, onClick = onPeople)
+            NavigationItem("⚙", "Settings", selected = false, onClick = onSettings)
+        }
+    }
+}
+
+@Composable
+private fun NavigationItem(
+    icon: String,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(22.dp)
+    Column(
+        modifier = Modifier
+            .clip(shape)
+            .background(
+                if (selected) MaterialTheme.colorScheme.surfaceVariant
+                else MaterialTheme.colorScheme.surface
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 22.dp, vertical = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            icon,
+            fontSize = 21.sp,
+            lineHeight = 23.sp,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            label,
+            fontSize = 11.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
