@@ -320,7 +320,7 @@ private fun FriendItem(row: FriendRow, onQuick: (Long) -> Unit, onOpen: (Long) -
             if (row.foodToday) {
                 StatusPill("Added today")
             } else {
-                AccentButton("+ ₹25", onClick = { onQuick(row.friend.id) }, height = 48.dp)
+                AccentButton("+ ₹25", onClick = { onQuick(row.friend.id) }, height = 52.dp)
             }
         }
     }
