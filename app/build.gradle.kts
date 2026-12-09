@@ -13,8 +13,8 @@ android {
         applicationId = "com.biteledger.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = providers.gradleProperty("appVersionCode").orNull?.toInt() ?: 1
+        versionName = providers.gradleProperty("appVersionName").orNull ?: "1.0"
     }
 
     buildFeatures { compose = true }
