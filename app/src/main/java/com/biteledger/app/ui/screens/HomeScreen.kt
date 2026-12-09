@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,7 +45,6 @@ import com.biteledger.app.ui.theme.AccentButton
 import com.biteledger.app.ui.theme.Avatar
 import com.biteledger.app.ui.theme.BigAmount
 import com.biteledger.app.ui.theme.BiteCard
-import com.biteledger.app.ui.theme.BiteInputBar
 import com.biteledger.app.ui.theme.GearButton
 import com.biteledger.app.ui.theme.StatusPill
 import com.biteledger.app.ui.theme.accentColor
@@ -207,12 +207,12 @@ fun HomeScreen(
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text("Add a friend") },
             text = {
-                BiteInputBar(
+                OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    placeholder = "Friend's name",
-                    actionLabel = "Add",
-                    onSubmit = { submit() },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Friend's name") },
+                    singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
                 )
             },
