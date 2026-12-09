@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:label="BiteLedger"
+        android:icon="@drawable/biteledger_logo"
+        android:roundIcon="@drawable/biteledger_logo"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
         <activity
