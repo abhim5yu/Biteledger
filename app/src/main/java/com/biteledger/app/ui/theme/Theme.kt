@@ -8,42 +8,41 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-val Lime = Color(0xFFC6F432)
+val Lime = Color.White
 val Obsidian = Color(0xFF0B0C0E)
 val Muted = Color(0xFF8E929B)
 
-/** True when the app is currently drawn with the dark scheme. */
 val LocalDark = staticCompositionLocalOf { true }
 
 private val DarkColors = darkColorScheme(
-    primary = Lime,
-    onPrimary = Obsidian,
-    secondaryContainer = Color(0xFF181A1E),
+    primary = Color.White,
+    onPrimary = Color(0xFF111111),
+    secondaryContainer = Color(0xFF242424),
     onSecondaryContainer = Color.White,
-    background = Obsidian,
+    background = Color(0xFF101010),
     onBackground = Color.White,
-    surface = Color(0xFF141619),
+    surface = Color(0xFF171717),
     onSurface = Color.White,
-    surfaceVariant = Color(0xFF181A1E),
-    onSurfaceVariant = Muted,
-    outline = Color(0x14FFFFFF),
-    outlineVariant = Color(0x14FFFFFF),
+    surfaceVariant = Color(0xFF242424),
+    onSurfaceVariant = Color(0xFFAAAAAA),
+    outline = Color(0xFF353535),
+    outlineVariant = Color(0xFF353535),
     error = Color(0xFFFF7A7A)
 )
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF8BC220),
-    onPrimary = Color(0xFF111111),
-    secondaryContainer = Color(0xFFEFEEE7),
-    onSecondaryContainer = Color(0xFF1B1C18),
-    background = Color(0xFFF7F6F1),
-    onBackground = Color(0xFF1B1C18),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1B1C18),
-    surfaceVariant = Color(0xFFEFEEE7),
-    onSurfaceVariant = Color(0xFF5F6055),
-    outline = Color(0xFFDAD9D0),
-    outlineVariant = Color(0xFFDAD9D0),
+    primary = Color(0xFF171717),
+    onPrimary = Color.White,
+    secondaryContainer = Color(0xFFF2F2F2),
+    onSecondaryContainer = Color(0xFF171717),
+    background = Color.White,
+    onBackground = Color(0xFF171717),
+    surface = Color.White,
+    onSurface = Color(0xFF171717),
+    surfaceVariant = Color(0xFFF3F3F3),
+    onSurfaceVariant = Color(0xFF737373),
+    outline = Color(0xFFE3E3E3),
+    outlineVariant = Color(0xFFE3E3E3),
     error = Color(0xFFB3261E)
 )
 
