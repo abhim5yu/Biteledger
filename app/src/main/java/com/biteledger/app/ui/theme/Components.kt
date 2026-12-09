@@ -216,13 +216,13 @@ fun AccentButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifi
             .clip(shape)
             .background(MaterialTheme.colorScheme.primary)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 20.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             label,
             color = MaterialTheme.colorScheme.onPrimary,
-            fontSize = 13.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold
         )
     }
