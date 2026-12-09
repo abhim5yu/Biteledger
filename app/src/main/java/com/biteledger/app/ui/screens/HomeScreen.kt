@@ -20,9 +20,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +45,6 @@ import com.biteledger.app.ui.theme.Avatar
 import com.biteledger.app.ui.theme.BigAmount
 import com.biteledger.app.ui.theme.BiteCard
 import com.biteledger.app.ui.theme.BiteInputBar
-import com.biteledger.app.ui.theme.BiteTitle
 import com.biteledger.app.ui.theme.GearButton
 import com.biteledger.app.ui.theme.StatusPill
 import com.biteledger.app.ui.theme.accentColor
@@ -59,10 +60,12 @@ fun HomeScreen(
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("All") }
+    var showAddFriend by rememberSaveable { mutableStateOf(false) }
     val submit = {
         if (name.isNotBlank()) {
             onAdd(name)
             name = ""
+            showAddFriend = false
         }
     }
     val visibleFriends = when (filter) {
@@ -83,7 +86,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column {
+                    Column(Modifier.weight(1f)) {
                         Text(
                             "BiteLedger",
                             fontSize = 30.sp,
@@ -98,7 +101,25 @@ fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    GearButton(onSettings)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            onClick = { showAddFriend = true },
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.primary
+                        ) {
+                            Text(
+                                "+ Add",
+                                modifier = Modifier.padding(horizontal = 15.dp, vertical = 10.dp),
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        GearButton(onSettings)
+                    }
                 }
             }
 
@@ -135,17 +156,6 @@ fun HomeScreen(
                             .background(MaterialTheme.colorScheme.outline)
                     )
                 }
-            }
-
-            item {
-                BiteInputBar(
-                    value = name,
-                    onValueChange = { name = it },
-                    placeholder = "Add a friend's name",
-                    actionLabel = "Add",
-                    onSubmit = { submit() },
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
-                )
             }
 
             item {
@@ -188,6 +198,30 @@ fun HomeScreen(
             onHome = { filter = "All" },
             onPeople = { filter = "Owed" },
             onSettings = onSettings
+        )
+    }
+
+    if (showAddFriend) {
+        AlertDialog(
+            onDismissRequest = { showAddFriend = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Add a friend") },
+            text = {
+                BiteInputBar(
+                    value = name,
+                    onValueChange = { name = it },
+                    placeholder = "Friend's name",
+                    actionLabel = "Add",
+                    onSubmit = { submit() },
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { submit() }) { Text("Add friend") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddFriend = false }) { Text("Cancel") }
+            }
         )
     }
 }
@@ -286,7 +320,7 @@ private fun FriendItem(row: FriendRow, onQuick: (Long) -> Unit, onOpen: (Long) -
             if (row.foodToday) {
                 StatusPill("Added today")
             } else {
-                AccentButton("+ ₹25", onClick = { onQuick(row.friend.id) })
+                AccentButton("+ ₹25", onClick = { onQuick(row.friend.id) }, height = 48.dp)
             }
         }
     }
