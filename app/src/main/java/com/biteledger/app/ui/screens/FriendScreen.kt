@@ -1,20 +1,21 @@
 package com.biteledger.app.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.biteledger.app.data.EntryEntity
 import com.biteledger.app.data.TYPE_FOOD
@@ -43,7 +45,13 @@ import com.biteledger.app.ui.dateText
 import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.money
 import com.biteledger.app.ui.statusText
-import kotlin.math.abs
+import com.biteledger.app.ui.theme.AccentButton
+import com.biteledger.app.ui.theme.Avatar
+import com.biteledger.app.ui.theme.BigAmount
+import com.biteledger.app.ui.theme.BiteCard
+import com.biteledger.app.ui.theme.StatusPill
+import com.biteledger.app.ui.theme.accentColor
+import com.biteledger.app.ui.theme.biteFieldColors
 
 @Composable
 fun FriendScreen(
@@ -87,94 +95,107 @@ fun FriendScreen(
         editingId = null
     }
 
+    val scheme = MaterialTheme.colorScheme
+
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
         contentPadding = PaddingValues(top = 40.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item { TextButton(onClick = onBack) { Text("← Back") } }
 
         item {
-            Card(
-                Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-            ) {
-                Column(Modifier.padding(20.dp)) {
-                    Text(name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    Text(statusText(row.owed), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(
-                        money(abs(row.owed)),
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+            BiteCard(glow = true) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Avatar(name)
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
+                        Text(
+                            statusText(row.owed),
+                            fontSize = 13.sp,
+                            color = if (row.owed != 0) accentColor() else scheme.onSurfaceVariant
+                        )
+                    }
                 }
+                Spacer(Modifier.height(14.dp))
+                BigAmount(row.owed)
             }
         }
 
         item {
-            Button(
-                onClick = { vm.addFood(friendId) },
-                enabled = !row.foodToday,
-                modifier = Modifier.fillMaxWidth().height(52.dp)
-            ) {
-                Text(if (row.foodToday) "Added today" else "+ ₹25 for today")
+            if (row.foodToday) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    StatusPill("Added today")
+                }
+            } else {
+                AccentButton(
+                    label = "+ ₹25 for today",
+                    onClick = { vm.addFood(friendId) },
+                    modifier = Modifier.fillMaxWidth(),
+                    height = 48.dp
+                )
             }
         }
 
         item {
-            Card(
-                Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-            ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        if (editing != null) "Edit entry" else "Add entry",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    OutlinedTextField(
-                        value = amount,
-                        onValueChange = { amount = it.filter { c -> c.isDigit() } },
-                        label = { Text("Amount (₹)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = note,
-                        onValueChange = { note = it },
-                        label = { Text("Note (optional)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    if (editing != null) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { submit(TYPE_FOOD) }, modifier = Modifier.weight(1f).height(52.dp)) {
-                                Text("Save")
-                            }
-                            OutlinedButton(
-                                onClick = {
-                                    editingId = null
-                                    amount = ""
-                                    note = ""
-                                },
-                                modifier = Modifier.weight(1f).height(52.dp)
-                            ) { Text("Cancel") }
-                        }
-                    } else {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilledTonalButton(
-                                onClick = { submit(TYPE_FOOD) },
-                                modifier = Modifier.weight(1f).height(52.dp)
-                            ) { Text("Add food") }
-                            Button(
-                                onClick = { submit("received") },
-                                modifier = Modifier.weight(1f).height(52.dp)
-                            ) { Text("Received") }
-                        }
+            BiteCard(padding = 16.dp) {
+                Text(
+                    if (editing != null) "Edit entry" else "Add entry",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface
+                )
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = amount,
+                    onValueChange = { amount = it.filter { c -> c.isDigit() } },
+                    label = { Text("Amount (₹)") },
+                    singleLine = true,
+                    colors = biteFieldColors(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text("Note (optional)") },
+                    singleLine = true,
+                    colors = biteFieldColors(),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(12.dp))
+                if (editing != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { submit(TYPE_FOOD) },
+                            modifier = Modifier.weight(1f).height(52.dp)
+                        ) { Text("Save", fontWeight = FontWeight.Bold) }
+                        OutlinedButton(
+                            onClick = {
+                                editingId = null
+                                amount = ""
+                                note = ""
+                            },
+                            modifier = Modifier.weight(1f).height(52.dp)
+                        ) { Text("Cancel") }
+                    }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(
+                            onClick = { submit(TYPE_FOOD) },
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = scheme.surfaceVariant,
+                                contentColor = scheme.onSurface
+                            ),
+                            modifier = Modifier.weight(1f).height(52.dp)
+                        ) { Text("Add food") }
+                        Button(
+                            onClick = { submit("received") },
+                            modifier = Modifier.weight(1f).height(52.dp)
+                        ) { Text("Received", fontWeight = FontWeight.Bold) }
                     }
                 }
             }
@@ -202,12 +223,16 @@ fun FriendScreen(
         }
 
         item {
-            Text("History", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            Text(
+                "History",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = scheme.onBackground,
+                modifier = Modifier.padding(top = 8.dp)
+            )
         }
         if (entries.isEmpty()) {
-            item {
-                Text("No entries yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            item { Text("No entries yet", color = scheme.onSurfaceVariant) }
         }
         items(entries, key = { entry -> entry.id }) { entry ->
             HistoryRow(
@@ -251,34 +276,34 @@ private fun HistoryRow(
     onDelete: () -> Unit
 ) {
     val food = entry.type == TYPE_FOOD
-    Card(
-        Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-    ) {
-        Column(Modifier.padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(entry.note.ifBlank { if (food) "Food" else "Received" }, fontWeight = FontWeight.SemiBold)
-                    Text(
-                        "${dateText(entry.timestamp)} · ${if (food) "Food added" else "Money received"}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+    val scheme = MaterialTheme.colorScheme
+    BiteCard(padding = 14.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
                 Text(
-                    (if (food) "+" else "−") + money(entry.amount),
-                    fontWeight = FontWeight.Bold
+                    entry.note.ifBlank { if (food) "Food" else "Received" },
+                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface
+                )
+                Text(
+                    "${dateText(entry.timestamp)} · ${if (food) "Food added" else "Money received"}",
+                    fontSize = 13.sp,
+                    color = scheme.onSurfaceVariant
                 )
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onEdit) { Text("Edit") }
-                TextButton(onClick = onDelete) {
-                    Text(
-                        if (confirmingDelete) "Sure?" else "Delete",
-                        color = if (confirmingDelete) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-                    )
-                }
+            Text(
+                (if (food) "+" else "−") + money(entry.amount),
+                fontWeight = FontWeight.Bold,
+                color = if (food) scheme.onSurface else accentColor()
+            )
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = onEdit) { Text("Edit") }
+            TextButton(onClick = onDelete) {
+                Text(
+                    if (confirmingDelete) "Sure?" else "Delete",
+                    color = if (confirmingDelete) scheme.error else scheme.onSurfaceVariant
+                )
             }
         }
     }

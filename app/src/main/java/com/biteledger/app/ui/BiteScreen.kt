@@ -1,7 +1,6 @@
 package com.biteledger.app.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
@@ -19,6 +18,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -65,7 +65,12 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Surface(
+        Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground
+    ) {
+    Box(Modifier.fillMaxSize()) {
         if (current == null) {
             HomeScreen(
                 friends = friends,
@@ -88,6 +93,7 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
             modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp)
         )
     }
+    }
 
     if (showSettings) {
         SettingsDialog(theme, onTheme) { showSettings = false }
@@ -98,6 +104,7 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
 fun SettingsDialog(theme: String, onTheme: (String) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
         title = { Text("Settings") },
         text = {

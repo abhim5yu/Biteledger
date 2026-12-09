@@ -24,3 +24,17 @@ fun displayName(raw: String): String =
     raw.trim().split(Regex("\\s+")).joinToString(" ") { w ->
         w.replaceFirstChar { it.uppercase() }
     }
+
+/** Number only, e.g. 1,250 (no rupee sign). */
+fun amountText(amount: Int): String =
+    NumberFormat.getIntegerInstance(Locale.forLanguageTag("en-IN")).format(kotlin.math.abs(amount))
+
+/** "Adharsh" -> "AD", "Anu Raj" -> "AR" */
+fun initials(name: String): String {
+    val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    return when {
+        parts.isEmpty() -> "?"
+        parts.size == 1 -> parts[0].take(2)
+        else -> "${parts[0][0]}${parts[1][0]}"
+    }.uppercase()
+}
