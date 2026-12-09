@@ -53,7 +53,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
-fun accentColor(): Color = if (LocalDark.current) Lime else Color(0xFF4F6B00)
+fun accentColor(): Color = if (LocalDark.current) Color.White else Color(0xFF171717)
 
 /** Dark surface with a 1px border and soft top-down light. Optional lime glow in the top-right corner. */
 @Composable
@@ -114,14 +114,11 @@ fun BiteCard(
 @Composable
 fun BiteTitle() {
     Text(
-        text = buildAnnotatedString {
-            append("Bite")
-            withStyle(SpanStyle(color = accentColor())) { append("Ledger") }
-        },
+        text = "BiteLedger",
         style = TextStyle(
-            fontSize = 26.sp,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = (-0.8).sp,
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.9).sp,
             color = MaterialTheme.colorScheme.onBackground
         )
     )
@@ -190,44 +187,47 @@ fun BigAmount(amount: Int, modifier: Modifier = Modifier) {
     )
 }
 
-private val avatarHues = listOf(0xFF9B8CFF, 0xFF5BB8FF, 0xFFFF9F7A, 0xFF5EE0A8, 0xFFF2D45C, 0xFFFF7AA8)
-    .map { Color(it) }
-
 @Composable
 fun Avatar(name: String, size: Dp = 40.dp) {
-    val hue = avatarHues[(name.lowercase().hashCode() and Int.MAX_VALUE) % avatarHues.size]
     Box(
         Modifier
             .size(size)
             .clip(CircleShape)
-            .background(hue.copy(alpha = 0.16f))
-            .border(1.dp, hue.copy(alpha = 0.25f), CircleShape),
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        Text(initials(name), color = hue, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            initials(name),
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
 
-/** Quiet lime-tinted action: dark tint, 1px lime border, lime text. */
+/** Minimal solid monochrome action button. */
 @Composable
 fun AccentButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, height: Dp = 36.dp) {
-    val accent = accentColor()
     val shape = RoundedCornerShape(50)
     Box(
         modifier
             .height(height)
             .clip(shape)
-            .background(accent.copy(alpha = 0.12f))
-            .border(1.dp, accent.copy(alpha = 0.3f), shape)
+            .background(MaterialTheme.colorScheme.primary)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(label, color = accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            label,
+            color = MaterialTheme.colorScheme.onPrimary,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
 
-/** Compact non-interactive badge, e.g. "Added today". */
 @Composable
 fun StatusPill(label: String, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(50)
@@ -239,7 +239,7 @@ fun StatusPill(label: String, modifier: Modifier = Modifier) {
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("✓", color = accentColor(), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text("✓", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.width(4.dp))
         Text(
             label,
