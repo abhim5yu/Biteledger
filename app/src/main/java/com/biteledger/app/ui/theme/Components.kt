@@ -128,7 +128,7 @@ fun BiteTitle() {
 @Composable
 fun GearButton(onClick: () -> Unit) {
     val dark = LocalDark.current
-    val bg = if (dark) Color(0xFF181A1E) else MaterialTheme.colorScheme.surfaceVariant
+    val bg = if (dark) Color(0xFF181818) else MaterialTheme.colorScheme.surface
     val tint = MaterialTheme.colorScheme.onSurface
     Box(
         Modifier
