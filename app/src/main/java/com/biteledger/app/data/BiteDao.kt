@@ -30,6 +30,9 @@ interface BiteDao {
     @Delete
     suspend fun deleteEntry(entry: EntryEntity)
 
+    @Query("DELETE FROM entries WHERE id = :id")
+    suspend fun deleteEntryById(id: Long)
+
     @Query("DELETE FROM friends WHERE id = :id")
     suspend fun deleteFriend(id: Long)
 }

@@ -1,5 +1,6 @@
 package com.biteledger.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -29,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,8 +40,10 @@ import com.biteledger.app.data.TYPE_FOOD
 import com.biteledger.app.ui.BiteViewModel
 import com.biteledger.app.ui.FriendRow
 import com.biteledger.app.ui.dateText
+import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.money
 import com.biteledger.app.ui.statusText
+import kotlin.math.abs
 
 @Composable
 fun FriendScreen(
@@ -48,6 +53,7 @@ fun FriendScreen(
     onRemoved: () -> Unit
 ) {
     val friendId = row.friend.id
+    val name = displayName(row.friend.name)
     val entriesFlow = remember(friendId) { vm.entriesFor(friendId) }
     val entries by entriesFlow.collectAsStateWithLifecycle(initialValue = emptyList())
 
@@ -56,6 +62,7 @@ fun FriendScreen(
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
+    var confirmSettle by rememberSaveable { mutableStateOf(false) }
     val editing = entries.firstOrNull { it.id == editingId }
 
     LaunchedEffect(editing?.id) {
@@ -63,6 +70,21 @@ fun FriendScreen(
             amount = editing.amount.toString()
             note = editing.note
         }
+    }
+
+    // Save an edit, or add a new food / received entry.
+    fun submit(type: String) {
+        val value = amount.toIntOrNull() ?: 0
+        if (value <= 0) return
+        val e = editing
+        when {
+            e != null -> vm.saveEdit(e, value, note)
+            type == TYPE_FOOD -> vm.addFood(friendId, value, note.ifBlank { "Food" })
+            else -> vm.receive(friendId, value, note)
+        }
+        amount = ""
+        note = ""
+        editingId = null
     }
 
     LazyColumn(
@@ -75,15 +97,17 @@ fun FriendScreen(
         item {
             Card(
                 Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Column(Modifier.padding(20.dp)) {
-                    Text(row.friend.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     Text(statusText(row.owed), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        money(kotlin.math.abs(row.owed)),
+                        money(abs(row.owed)),
                         style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.ExtraBold
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -95,59 +119,84 @@ fun FriendScreen(
                 enabled = !row.foodToday,
                 modifier = Modifier.fillMaxWidth().height(52.dp)
             ) {
-                Text(if (row.foodToday) "✓ Added for today" else "+ ₹25 for today")
+                Text(if (row.foodToday) "Added today" else "+ ₹25 for today")
             }
         }
 
         item {
             Card(
                 Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        if (editing != null) "Edit entry" else "Money received",
+                        if (editing != null) "Edit entry" else "Add entry",
                         style = MaterialTheme.typography.titleMedium
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = amount,
-                            onValueChange = { amount = it.filter { c -> c.isDigit() } },
-                            label = { Text("Amount (₹)") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f)
-                        )
-                        Button(
-                            onClick = {
-                                val value = amount.toIntOrNull() ?: 0
-                                if (value <= 0) return@Button
-                                if (editing != null) vm.saveEdit(editing, value, note)
-                                else vm.receive(friendId, value, note)
-                                amount = ""
-                                note = ""
-                                editingId = null
-                            },
-                            modifier = Modifier.height(56.dp)
-                        ) { Text(if (editing != null) "Save" else "Received") }
-                    }
+                    OutlinedTextField(
+                        value = amount,
+                        onValueChange = { amount = it.filter { c -> c.isDigit() } },
+                        label = { Text("Amount (₹)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     OutlinedTextField(
                         value = note,
                         onValueChange = { note = it },
                         label = { Text("Note (optional)") },
                         singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (editing != null) {
-                        OutlinedButton(
-                            onClick = {
-                                editingId = null
-                                amount = ""
-                                note = ""
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text("Cancel") }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { submit(TYPE_FOOD) }, modifier = Modifier.weight(1f).height(52.dp)) {
+                                Text("Save")
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    editingId = null
+                                    amount = ""
+                                    note = ""
+                                },
+                                modifier = Modifier.weight(1f).height(52.dp)
+                            ) { Text("Cancel") }
+                        }
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilledTonalButton(
+                                onClick = { submit(TYPE_FOOD) },
+                                modifier = Modifier.weight(1f).height(52.dp)
+                            ) { Text("Add food") }
+                            Button(
+                                onClick = { submit("received") },
+                                modifier = Modifier.weight(1f).height(52.dp)
+                            ) { Text("Received") }
+                        }
                     }
+                }
+            }
+        }
+
+        if (row.owed > 0) {
+            item {
+                OutlinedButton(
+                    onClick = {
+                        if (confirmSettle) {
+                            vm.settle(friendId, row.owed)
+                            confirmSettle = false
+                        } else {
+                            confirmSettle = true
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                ) {
+                    Text(
+                        if (confirmSettle) "Tap again to settle ${money(row.owed)}"
+                        else "Settle full ${money(row.owed)}"
+                    )
                 }
             }
         }
@@ -160,7 +209,7 @@ fun FriendScreen(
                 Text("No entries yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        items(entries, key = { it.id }) { entry ->
+        items(entries, key = { entry -> entry.id }) { entry ->
             HistoryRow(
                 entry = entry,
                 confirmingDelete = deletingId == entry.id,
@@ -188,7 +237,7 @@ fun FriendScreen(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (confirmRemove) "Tap again to remove ${row.friend.name}" else "Remove friend")
+                Text(if (confirmRemove) "Tap again to remove $name" else "Remove friend")
             }
         }
     }
@@ -204,7 +253,8 @@ private fun HistoryRow(
     val food = entry.type == TYPE_FOOD
     Card(
         Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

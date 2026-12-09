@@ -9,8 +9,11 @@ import com.biteledger.app.data.FriendEntity
 import com.biteledger.app.data.TYPE_FOOD
 import com.biteledger.app.data.TYPE_RECEIVED
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -23,7 +26,13 @@ const val FOOD_PRICE = 25
 
 data class FriendRow(val friend: FriendEntity, val owed: Int, val foodToday: Boolean)
 
+/** Emitted after an entry is added so the UI can offer Undo. */
+data class UndoEvent(val entryId: Long, val message: String)
+
 class BiteViewModel(private val dao: BiteDao) : ViewModel() {
+
+    private val _events = MutableSharedFlow<UndoEvent>(extraBufferCapacity = 16)
+    val events: SharedFlow<UndoEvent> = _events.asSharedFlow()
 
     val friends: StateFlow<List<FriendRow>> = combine(dao.friends(), dao.entries()) { friends, entries ->
         val today = LocalDate.now()
@@ -44,26 +53,29 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
     fun entriesFor(friendId: Long): Flow<List<EntryEntity>> = dao.entriesFor(friendId)
 
     fun addFriend(name: String) {
-        viewModelScope.launch { dao.insertFriend(FriendEntity(name = name.trim())) }
+        val clean = displayName(name)
+        if (clean.isEmpty()) return
+        viewModelScope.launch { dao.insertFriend(FriendEntity(name = clean)) }
     }
 
-    fun addFood(friendId: Long) {
+    fun addFood(friendId: Long, amount: Int = FOOD_PRICE, note: String = "Food") {
         viewModelScope.launch {
-            dao.insertEntry(
+            val id = dao.insertEntry(
                 EntryEntity(
                     friendId = friendId,
                     type = TYPE_FOOD,
-                    amount = FOOD_PRICE,
-                    note = "Food",
+                    amount = amount,
+                    note = note.trim(),
                     timestamp = System.currentTimeMillis()
                 )
             )
+            _events.emit(UndoEvent(id, "${money(amount)} added"))
         }
     }
 
     fun receive(friendId: Long, amount: Int, note: String) {
         viewModelScope.launch {
-            dao.insertEntry(
+            val id = dao.insertEntry(
                 EntryEntity(
                     friendId = friendId,
                     type = TYPE_RECEIVED,
@@ -72,7 +84,14 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
                     timestamp = System.currentTimeMillis()
                 )
             )
+            _events.emit(UndoEvent(id, "${money(amount)} received"))
         }
+    }
+
+    /** Records a payment equal to the full amount owed. */
+    fun settle(friendId: Long, owed: Int) {
+        if (owed <= 0) return
+        receive(friendId, owed, "Settled")
     }
 
     fun saveEdit(entry: EntryEntity, amount: Int, note: String) {
@@ -81,6 +100,10 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
 
     fun deleteEntry(entry: EntryEntity) {
         viewModelScope.launch { dao.deleteEntry(entry) }
+    }
+
+    fun undo(entryId: Long) {
+        viewModelScope.launch { dao.deleteEntryById(entryId) }
     }
 
     fun removeFriend(friendId: Long) {

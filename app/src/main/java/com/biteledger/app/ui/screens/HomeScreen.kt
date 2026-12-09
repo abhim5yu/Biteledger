@@ -1,5 +1,6 @@
 package com.biteledger.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -27,8 +29,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.biteledger.app.ui.FriendRow
+import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.money
 import com.biteledger.app.ui.statusText
 
@@ -45,7 +49,7 @@ fun HomeScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(top = 40.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(top = 40.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -61,11 +65,21 @@ fun HomeScreen(
         item {
             Card(
                 Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("Total owed to you", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(money(total), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        "Total owed to you",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        money(total),
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
             }
         }
@@ -76,6 +90,7 @@ fun HomeScreen(
                     onValueChange = { name = it },
                     label = { Text("Friend's name") },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.weight(1f)
                 )
                 Button(
@@ -94,7 +109,7 @@ fun HomeScreen(
                 Text("Add your first friend above", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        items(friends, key = { it.friend.id }) { row ->
+        items(friends, key = { row -> row.friend.id }) { row ->
             FriendItem(row, onQuick, onOpen)
         }
     }
@@ -105,11 +120,16 @@ private fun FriendItem(row: FriendRow, onQuick: (Long) -> Unit, onOpen: (Long) -
     Card(
         onClick = { onOpen(row.friend.id) },
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(row.friend.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    displayName(row.friend.name),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
                 Text(
                     statusText(row.owed),
                     style = MaterialTheme.typography.bodySmall,
@@ -118,7 +138,7 @@ private fun FriendItem(row: FriendRow, onQuick: (Long) -> Unit, onOpen: (Long) -
             }
             Spacer(Modifier.width(8.dp))
             Button(onClick = { onQuick(row.friend.id) }, enabled = !row.foodToday) {
-                Text(if (row.foodToday) "✓ Today" else "+ ₹25")
+                Text(if (row.foodToday) "Added today" else "+ ₹25")
             }
         }
     }

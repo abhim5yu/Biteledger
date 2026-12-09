@@ -18,3 +18,9 @@ fun statusText(owed: Int): String = when {
     owed < 0 -> "Advance ${money(-owed)}"
     else -> "Settled"
 }
+
+/** "adharsh kumar" -> "Adharsh Kumar" */
+fun displayName(raw: String): String =
+    raw.trim().split(Regex("\\s+")).joinToString(" ") { w ->
+        w.replaceFirstChar { it.uppercase() }
+    }
