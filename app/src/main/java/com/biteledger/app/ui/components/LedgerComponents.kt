@@ -41,11 +41,12 @@ import com.biteledger.app.ui.theme.SoftFill
 fun CleanLedgerCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    padding: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(18.dp)
     val body: @Composable () -> Unit = {
-        Column(Modifier.fillMaxWidth().padding(16.dp), content = content)
+        Column(Modifier.fillMaxWidth().padding(padding), content = content)
     }
     if (onClick == null) {
         Surface(
