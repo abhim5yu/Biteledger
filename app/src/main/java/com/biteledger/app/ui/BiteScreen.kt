@@ -33,6 +33,7 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val friends by vm.friends.collectAsStateWithLifecycle()
     val total by vm.totalOwed.collectAsStateWithLifecycle()
+    val entries by vm.allEntries.collectAsStateWithLifecycle()
     val current = friends.firstOrNull { it.friend.id == selected }
 
     val snackbar = remember { SnackbarHostState() }
@@ -69,6 +70,7 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
                 )
                 current == null -> HomeScreen(
                     friends = friends,
+                    entries = entries,
                     total = total,
                     onAdd = vm::addFriend,
                     onQuick = { id -> vm.addFood(id) },
