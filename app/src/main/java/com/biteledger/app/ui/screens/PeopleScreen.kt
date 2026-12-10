@@ -25,8 +25,8 @@ import com.biteledger.app.ui.FriendRow
 import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.money
 import com.biteledger.app.ui.statusText
-import com.biteledger.app.ui.theme.Avatar
-import com.biteledger.app.ui.theme.BiteCard
+import com.biteledger.app.ui.components.InitialsAvatar
+import com.biteledger.app.ui.components.CleanLedgerCard
 
 @Composable
 fun PeopleScreen(
@@ -74,9 +74,9 @@ fun PeopleScreen(
             } else {
                 items(friends, key = { it.friend.id }) { row ->
                     val name = displayName(row.friend.name)
-                    BiteCard(padding = 15.dp, onClick = { onOpen(row.friend.id) }) {
+                    CleanLedgerCard(padding = 15.dp, onClick = { onOpen(row.friend.id) }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Avatar(name, size = 48.dp)
+                            InitialsAvatar(name, size = 48.dp)
                             Spacer(Modifier.width(13.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
