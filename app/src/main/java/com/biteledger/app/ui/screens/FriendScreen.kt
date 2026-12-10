@@ -243,7 +243,9 @@ fun FriendScreen(
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = scheme.primary,
-                            contentColor = scheme.onPrimary
+                            contentColor = scheme.onPrimary,
+                            disabledContainerColor = Color(0xFFE5E7EB),
+                            disabledContentColor = Color(0xFF6B7280)
                         )
                     ) {
                         Text(
