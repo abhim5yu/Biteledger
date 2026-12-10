@@ -47,9 +47,9 @@ import com.biteledger.app.ui.dateText
 import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.money
 import com.biteledger.app.ui.statusText
-import com.biteledger.app.ui.theme.Avatar
+import com.biteledger.app.ui.components.InitialsAvatar
 import com.biteledger.app.ui.theme.BigAmount
-import com.biteledger.app.ui.theme.BiteCard
+import com.biteledger.app.ui.components.CleanLedgerCard
 
 private val Blue = Color(0xFF6B7280)
 private val Green = Color(0xFF10B981)
@@ -134,7 +134,7 @@ fun HomeScreen(
             }
 
             item {
-                BiteCard(padding = 18.dp) {
+                CleanLedgerCard(padding = 18.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(
@@ -181,9 +181,9 @@ fun HomeScreen(
             } else {
                 items(visibleFriends, key = { it.friend.id }) { row ->
                     val personName = displayName(row.friend.name)
-                    BiteCard(padding = 14.dp, onClick = { onOpen(row.friend.id) }) {
+                    CleanLedgerCard(padding = 14.dp, onClick = { onOpen(row.friend.id) }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Avatar(personName, size = 48.dp)
+                            InitialsAvatar(personName, size = 48.dp)
                             Spacer(Modifier.width(13.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
@@ -235,7 +235,7 @@ fun HomeScreen(
             }
 
             item {
-                BiteCard(padding = 16.dp) {
+                CleanLedgerCard(padding = 16.dp) {
                     Row(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
