@@ -80,9 +80,9 @@ fun HomeScreen(
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp),
-            contentPadding = PaddingValues(top = 24.dp, bottom = 116.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(top = 20.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -90,8 +90,8 @@ fun HomeScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 "BiteLedger",
-                                fontSize = 29.sp,
-                                lineHeight = 35.sp,
+                                fontSize = 24.sp,
+                                lineHeight = 30.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = (-1).sp,
                                 color = MaterialTheme.colorScheme.onBackground
@@ -101,7 +101,7 @@ fun HomeScreen(
                         }
                         Text(
                             "Your shared food expenses",
-                            fontSize = 14.sp,
+                            fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -135,7 +135,7 @@ fun HomeScreen(
                         Column(Modifier.weight(1f)) {
                             Text(
                                 "Total owed to you",
-                                fontSize = 14.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -146,7 +146,7 @@ fun HomeScreen(
                                 .background(MaterialTheme.colorScheme.outline)
                         )
                         Spacer(Modifier.width(22.dp))
-                        Text("▤", fontSize = 46.sp, color = Blue)
+                        Text("▤", fontSize = 38.sp, color = Blue)
                         Text("✓", fontSize = 21.sp, color = Green)
                     }
                 }
@@ -160,7 +160,7 @@ fun HomeScreen(
                 ) {
                     Text(
                         "Your people",
-                        fontSize = 21.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
                     )
