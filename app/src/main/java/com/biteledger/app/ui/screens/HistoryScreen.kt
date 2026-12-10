@@ -32,7 +32,7 @@ import com.biteledger.app.ui.FriendRow
 import com.biteledger.app.ui.dateText
 import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.money
-import com.biteledger.app.ui.theme.BiteCard
+import com.biteledger.app.ui.components.CleanLedgerCard
 
 private val HistoryBlue = Color(0xFF6B7280)
 private val HistoryGreen = Color(0xFF10B981)
@@ -71,7 +71,7 @@ fun HistoryScreen(
             } else {
                 items(entries, key = { it.id }) { entry ->
                     val food = entry.type == TYPE_FOOD
-                    BiteCard(padding = 14.dp) {
+                    CleanLedgerCard(padding = 14.dp) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 Modifier.size(44.dp).clip(CircleShape)
