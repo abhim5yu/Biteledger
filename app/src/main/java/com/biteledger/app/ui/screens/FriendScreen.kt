@@ -66,7 +66,8 @@ fun FriendScreen(
     row: FriendRow,
     vm: BiteViewModel,
     onBack: () -> Unit,
-    onRemoved: () -> Unit
+    onRemoved: () -> Unit,
+    onHistory: () -> Unit
 ) {
     val friendId = row.friend.id
     val name = displayName(row.friend.name)
@@ -274,7 +275,7 @@ fun FriendScreen(
                     color = scheme.onBackground
                 )
                 Spacer(Modifier.weight(1f))
-                Text("See all  ›", color = Color(0xFF65C9F2), fontSize = 13.sp)
+                Text("See all  ›", modifier = Modifier.clickable { onHistory() }.padding(8.dp), color = Color(0xFF65C9F2), fontSize = 13.sp)
             }
         }
 
