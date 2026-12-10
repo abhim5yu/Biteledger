@@ -204,14 +204,14 @@ fun HomeScreen(
                                     )
                                 }
                             }
-                            if (row.owed > 0 && row.foodToday) {
+                            if (row.foodToday) {
                                 Text(
                                     "✓ Added today",
                                     color = Green,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
-                            } else if (row.owed > 0) {
+                            } else {
                                 Surface(
                                     onClick = { onQuick(row.friend.id) },
                                     shape = RoundedCornerShape(50),
@@ -222,21 +222,6 @@ fun HomeScreen(
                                         modifier = Modifier.padding(horizontal = 19.dp, vertical = 13.dp),
                                         color = MaterialTheme.colorScheme.onPrimary,
                                         fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            } else {
-                                Surface(
-                                    onClick = { onOpen(row.friend.id) },
-                                    shape = RoundedCornerShape(50),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                                ) {
-                                    Text(
-                                        "View details  ›",
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Medium
                                     )
                                 }
                             }
