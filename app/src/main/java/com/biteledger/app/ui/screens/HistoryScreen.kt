@@ -35,7 +35,7 @@ import com.biteledger.app.ui.money
 import com.biteledger.app.ui.components.CleanLedgerCard
 
 private val HistoryBlue = Color(0xFF6B7280)
-private val HistoryGreen = Color(0xFF10B981)
+private val HistoryGreen = Color(0xFF737373)
 
 @Composable
 fun HistoryScreen(
@@ -75,12 +75,12 @@ fun HistoryScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 Modifier.size(44.dp).clip(CircleShape)
-                                    .background(if (food) Color(0xFF18382B) else Color(0xFFF3F4F6)),
+                                    .background(scheme.surfaceVariant),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     if (food) "♨" else "▣",
-                                    color = if (food) HistoryGreen else HistoryBlue,
+                                    color = scheme.onSurfaceVariant,
                                     fontSize = 20.sp
                                 )
                             }
