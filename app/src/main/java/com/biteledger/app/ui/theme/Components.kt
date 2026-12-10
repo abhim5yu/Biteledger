@@ -28,9 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -55,7 +52,7 @@ import kotlin.math.sin
 @Composable
 fun accentColor(): Color = if (LocalDark.current) Color.White else Color(0xFF171717)
 
-/** Dark surface with a 1px border and soft top-down light. Optional lime glow in the top-right corner. */
+/** Flat charcoal card with a subtle outline. No gradient, glow, or shadow. */
 @Composable
 fun BiteCard(
     modifier: Modifier = Modifier,
@@ -64,30 +61,11 @@ fun BiteCard(
     padding: Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val dark = LocalDark.current
     val shape = RoundedCornerShape(20.dp)
     val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     val body: @Composable () -> Unit = {
         Column(
-            Modifier
-                .fillMaxWidth()
-                .drawBehind {
-                    if (dark) {
-                        drawRect(
-                            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.045f), Color.Transparent))
-                        )
-                        if (glow) {
-                            drawRect(
-                                Brush.radialGradient(
-                                    colors = listOf(Lime.copy(alpha = 0.06f), Color.Transparent),
-                                    center = Offset(size.width, 0f),
-                                    radius = size.width * 0.75f
-                                )
-                            )
-                        }
-                    }
-                }
-                .padding(padding),
+            Modifier.fillMaxWidth().padding(padding),
             content = content
         )
     }
