@@ -195,7 +195,7 @@ fun FriendScreen(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(50))
                         .background(scheme.background)
-                        .border(BorderStroke(1.dp, scheme.outline).width, scheme.outline, RoundedCornerShape(50))
+                        .border(1.dp, scheme.outline, RoundedCornerShape(50))
                         .padding(3.dp)
                 ) {
                     EntryTypeOption(
