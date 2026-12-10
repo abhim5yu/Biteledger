@@ -304,14 +304,6 @@ fun HomeScreen(
                 }
             }
         }
-
-        AppBottomNavigation(
-            modifier = Modifier.align(Alignment.BottomCenter),
-            selected = "Home",
-            onHome = { filter = "All" },
-            onPeople = onPeople,
-            onSettings = onSettings
-        )
     }
 
     if (showAddFriend) {
