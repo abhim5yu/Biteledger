@@ -34,8 +34,8 @@ import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.money
 import com.biteledger.app.ui.theme.BiteCard
 
-private val HistoryBlue = Color(0xFF65C9F2)
-private val HistoryGreen = Color(0xFF62D99A)
+private val HistoryBlue = Color(0xFF6B7280)
+private val HistoryGreen = Color(0xFF10B981)
 
 @Composable
 fun HistoryScreen(
@@ -75,7 +75,7 @@ fun HistoryScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 Modifier.size(44.dp).clip(CircleShape)
-                                    .background(if (food) Color(0xFF18382B) else Color(0xFF173443)),
+                                    .background(if (food) Color(0xFF18382B) else Color(0xFFF3F4F6)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
