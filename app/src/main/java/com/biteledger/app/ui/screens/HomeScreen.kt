@@ -1,8 +1,5 @@
 package com.biteledger.app.ui.screens
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -49,11 +45,9 @@ import com.biteledger.app.ui.money
 import com.biteledger.app.ui.statusText
 import com.biteledger.app.ui.components.InitialsAvatar
 import com.biteledger.app.ui.theme.BigAmount
+import com.biteledger.app.ui.theme.destructiveColor
+import com.biteledger.app.ui.theme.positiveColor
 import com.biteledger.app.ui.components.CleanLedgerCard
-
-private val Blue = Color(0xFF6B7280)
-private val Green = Color(0xFF737373)
-private val Rose = Color(0xFF737373)
 
 @Composable
 fun HomeScreen(
@@ -77,6 +71,9 @@ fun HomeScreen(
     }
     val friendNames = friends.associate { it.friend.id to displayName(it.friend.name) }
     val recentEntries = entries.sortedByDescending { it.timestamp }.take(3)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val positive = positiveColor()
+    val negative = destructiveColor()
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -97,12 +94,12 @@ fun HomeScreen(
                                 color = MaterialTheme.colorScheme.onBackground
                             )
                             Spacer(Modifier.width(9.dp))
-                            Text("♟", color = Blue, fontSize = 23.sp)
+                            Text("♟", color = muted, fontSize = 23.sp)
                         }
                         Text(
                             "Your shared food expenses",
                             fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = muted
                         )
                     }
                     Surface(
@@ -141,7 +138,7 @@ fun HomeScreen(
                                 "Total owed to you",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = muted
                             )
                             BigAmount(total)
                         }
@@ -150,8 +147,8 @@ fun HomeScreen(
                                 .background(MaterialTheme.colorScheme.outline)
                         )
                         Spacer(Modifier.width(22.dp))
-                        Text("▤", fontSize = 38.sp, color = Blue)
-                        Text("✓", fontSize = 21.sp, color = Green)
+                        Text("▤", fontSize = 38.sp, color = muted)
+                        Text("✓", fontSize = 21.sp, color = positive)
                     }
                 }
             }
@@ -171,7 +168,7 @@ fun HomeScreen(
                     Text(
                         "${visibleFriends.size} people",
                         fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = muted
                     )
                 }
             }
@@ -196,7 +193,7 @@ fun HomeScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         if (row.owed > 0) "!" else "✓",
-                                        color = if (row.owed > 0) Rose else Green,
+                                        color = if (row.owed > 0) negative else positive,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 15.sp
                                     )
@@ -204,14 +201,14 @@ fun HomeScreen(
                                     Text(
                                         statusText(row.owed),
                                         fontSize = 13.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = muted
                                     )
                                 }
                             }
                             if (row.foodToday) {
                                 Text(
                                     "✓ Added today",
-                                    color = Green,
+                                    color = positive,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -240,7 +237,7 @@ fun HomeScreen(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("◷", color = Blue, fontSize = 23.sp)
+                        Text("◷", color = muted, fontSize = 23.sp)
                         Spacer(Modifier.width(10.dp))
                         Text(
                             "Recent Activity",
@@ -249,13 +246,18 @@ fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.weight(1f))
-                        Text("See all  ›", modifier = Modifier.clickable { onHistory() }.padding(8.dp), color = Blue, fontSize = 13.sp)
+                        Text(
+                            "See all  ›",
+                            modifier = Modifier.clickable { onHistory() }.padding(8.dp),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 13.sp
+                        )
                     }
                     Spacer(Modifier.height(12.dp))
                     if (recentEntries.isEmpty()) {
                         Text(
                             "No recent activity yet",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = muted,
                             fontSize = 13.sp
                         )
                     } else {
@@ -271,7 +273,7 @@ fun HomeScreen(
                                 ) {
                                     Text(
                                         if (entry.type == TYPE_FOOD) "♨" else "▣",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = muted,
                                         fontSize = 20.sp
                                     )
                                 }
@@ -286,7 +288,7 @@ fun HomeScreen(
                                     )
                                     Text(
                                         "${friendNames[entry.friendId] ?: "Friend"} · ${dateText(entry.timestamp)}",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = muted,
                                         fontSize = 12.sp
                                     )
                                 }
@@ -342,27 +344,6 @@ fun HomeScreen(
 }
 
 @Composable
-private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(50),
-        color = if (selected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.background,
-        border = BorderStroke(
-            if (selected) 1.5.dp else 1.dp,
-            if (selected) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.outline
-        )
-    ) {
-        Text(
-            label,
-            modifier = Modifier.padding(horizontal = 19.dp, vertical = 11.dp),
-            fontSize = 14.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-    }
-}
-
-@Composable
 private fun EmptyFriendsState(hasFriends: Boolean) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = 30.dp),
@@ -383,4 +364,3 @@ private fun EmptyFriendsState(hasFriends: Boolean) {
         )
     }
 }
-
