@@ -58,8 +58,8 @@ import com.biteledger.app.ui.components.InitialsAvatar
 import com.biteledger.app.ui.components.CleanLedgerCard
 import com.biteledger.app.ui.theme.biteFieldColors
 
-private val Green = Color(0xFF10B981)
-private val Rose = Color(0xFFE11D48)
+private val Green = Color(0xFF737373)
+private val Rose = Color(0xFF737373)
 
 @Composable
 fun FriendScreen(
@@ -231,7 +231,7 @@ fun FriendScreen(
                         onValueChange = { amount = it.filter(Char::isDigit) },
                         modifier = Modifier.weight(0.43f).height(58.dp),
                         singleLine = true,
-                        shape = RoundedCornerShape(15.dp),
+                        shape = RoundedCornerShape(20.dp),
                         colors = biteFieldColors(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         placeholder = { Text("0", color = scheme.onSurfaceVariant) }
@@ -377,10 +377,10 @@ private fun HistoryRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(42.dp).clip(CircleShape)
-                    .background(if (food) Color(0xFF18382B) else Color(0xFFF3F4F6)),
+                    .background(scheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
-                Text(if (food) "♨" else "▣", color = if (food) Green else Color(0xFF6B7280), fontSize = 20.sp)
+                Text(if (food) "♨" else "▣", color = scheme.onSurfaceVariant, fontSize = 20.sp)
             }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
