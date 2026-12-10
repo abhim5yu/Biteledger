@@ -128,7 +128,7 @@ fun FriendScreen(
         item {
             CleanLedgerCard(padding = 17.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    InitialsAvatar(name, size = 58.dp)
+                    InitialsAvatar(name, size = 40.dp)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(name, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
