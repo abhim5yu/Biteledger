@@ -377,7 +377,7 @@ private fun HistoryRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(42.dp).clip(CircleShape)
-                    .background(if (food) Color(0xFF18382B) else Color(0xFF173443)),
+                    .background(if (food) Color(0xFF18382B) else Color(0xFFF3F4F6)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(if (food) "♨" else "▣", color = if (food) Green else Color(0xFF65C9F2), fontSize = 20.sp)
