@@ -2,7 +2,6 @@ package com.biteledger.app.ui.theme
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -83,7 +82,6 @@ fun BiteCard(
             modifier = modifier.fillMaxWidth(),
             shape = shape,
             color = MaterialTheme.colorScheme.surface,
-            border = border,
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
             content = body
@@ -187,7 +185,7 @@ fun Avatar(name: String, size: Dp = 40.dp) {
 
 /** Minimal solid monochrome action button. */
 @Composable
-fun AccentButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, height: Dp = 36.dp) {
+fun AccentButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, height: Dp = 50.dp) {
     val shape = RoundedCornerShape(50)
     Box(
         modifier
