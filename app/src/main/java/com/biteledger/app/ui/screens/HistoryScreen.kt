@@ -116,12 +116,5 @@ fun HistoryScreen(
                 }
             }
         }
-        AppBottomNavigation(
-            modifier = Modifier.align(Alignment.BottomCenter),
-            selected = "History",
-            onHome = onHome,
-            onPeople = onPeople,
-            onSettings = onSettings
-        )
     }
 }
