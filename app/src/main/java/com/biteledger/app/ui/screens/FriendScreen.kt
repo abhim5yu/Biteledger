@@ -58,8 +58,8 @@ import com.biteledger.app.ui.theme.Avatar
 import com.biteledger.app.ui.theme.BiteCard
 import com.biteledger.app.ui.theme.biteFieldColors
 
-private val Green = Color(0xFF62D99A)
-private val Rose = Color(0xFFFF858B)
+private val Green = Color(0xFF10B981)
+private val Rose = Color(0xFFE11D48)
 
 @Composable
 fun FriendScreen(
@@ -106,8 +106,8 @@ fun FriendScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
-        contentPadding = PaddingValues(top = 24.dp, bottom = 32.dp),
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(top = 20.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
@@ -275,7 +275,7 @@ fun FriendScreen(
                     color = scheme.onBackground
                 )
                 Spacer(Modifier.weight(1f))
-                Text("See all  ›", modifier = Modifier.clickable { onHistory() }.padding(8.dp), color = Color(0xFF65C9F2), fontSize = 13.sp)
+                Text("See all  ›", modifier = Modifier.clickable { onHistory() }.padding(8.dp), color = Color(0xFF6B7280), fontSize = 13.sp)
             }
         }
 
