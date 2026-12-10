@@ -150,7 +150,7 @@ fun BigAmount(amount: Int, modifier: Modifier = Modifier) {
         text = buildAnnotatedString {
             withStyle(
                 SpanStyle(
-                    fontSize = 24.sp,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -158,7 +158,7 @@ fun BigAmount(amount: Int, modifier: Modifier = Modifier) {
             append(amountText(amount))
         },
         style = TextStyle(
-            fontSize = 44.sp,
+            fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-1).sp,
             fontFeatureSettings = "tnum",
