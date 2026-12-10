@@ -1,6 +1,5 @@
 package com.biteledger.app.ui.theme
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,8 +61,7 @@ fun BiteCard(
     padding: Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(18.dp)
-    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    val shape = RoundedCornerShape(20.dp)
     val body: @Composable () -> Unit = {
         Column(
             Modifier.fillMaxWidth().padding(padding),
@@ -76,7 +74,6 @@ fun BiteCard(
             modifier = modifier.fillMaxWidth(),
             shape = shape,
             color = MaterialTheme.colorScheme.surface,
-            border = border,
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
             content = body
@@ -118,7 +115,6 @@ fun GearButton(onClick: () -> Unit) {
             .size(36.dp)
             .clip(CircleShape)
             .background(bg)
-            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "Settings" },
         contentAlignment = Alignment.Center
@@ -214,12 +210,11 @@ fun AccentButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifi
 @Composable
 fun StatusPill(label: String, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(50)
-    val borderColor = if (LocalDark.current) Color(0x1FFFFFFF) else MaterialTheme.colorScheme.outline
     Row(
         modifier
             .clip(shape)
-            .border(1.dp, borderColor, shape)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text("✓", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -244,14 +239,13 @@ fun BiteInputBar(
     modifier: Modifier = Modifier,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     val scheme = MaterialTheme.colorScheme
     Row(
         modifier
             .fillMaxWidth()
             .clip(shape)
             .background(scheme.surface)
-            .border(1.dp, scheme.outline, shape)
             .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -286,8 +280,8 @@ fun BiteInputBar(
 
 @Composable
 fun biteFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = accentColor(),
-    unfocusedBorderColor = if (LocalDark.current) Color(0x29FFFFFF) else MaterialTheme.colorScheme.outline,
+    focusedBorderColor = Color.Transparent,
+    unfocusedBorderColor = Color.Transparent,
     focusedLabelColor = accentColor(),
     cursorColor = accentColor()
 )
