@@ -49,12 +49,12 @@ fun HistoryScreen(
     val names = friends.associate { it.friend.id to displayName(it.friend.name) }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
-            Modifier.fillMaxSize().padding(horizontal = 22.dp),
-            contentPadding = PaddingValues(top = 28.dp, bottom = 112.dp),
+            Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(top = 24.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Text("History", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = scheme.onBackground)
+                Text("History", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = scheme.onBackground)
                 Spacer(Modifier.height(5.dp))
                 Text("All recorded food entries and payments.", fontSize = 14.sp, color = scheme.onSurfaceVariant)
             }
