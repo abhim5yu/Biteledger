@@ -22,13 +22,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val prefs = getSharedPreferences("biteledger", Context.MODE_PRIVATE)
         setContent {
-            var theme by remember { mutableStateOf(prefs.getString("theme", "system") ?: "system") }
+            var theme by remember { mutableStateOf(prefs.getString("theme", "light") ?: "light") }
             val dao = remember { BiteDatabase.get(applicationContext).dao() }
             val vm: BiteViewModel = viewModel(factory = BiteViewModel.factory(dao))
             val dark = when (theme) {
                 "dark" -> true
                 "light" -> false
-                else -> isSystemInDarkTheme()
+                else -> false
             }
             BiteTheme(dark) {
                 BiteScreen(vm, theme) { choice ->
