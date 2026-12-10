@@ -51,7 +51,15 @@ import kotlin.math.sin
 @Composable
 fun accentColor(): Color = if (LocalDark.current) Color.White else Color(0xFF171717)
 
-/** Flat charcoal card with a subtle outline. No gradient, glow, or shadow. */
+/** Positive status (settled, added today). Theme-aware for contrast. */
+@Composable
+fun positiveColor(): Color = if (LocalDark.current) PositiveDark else Positive
+
+/** Owed / attention status. Theme-aware for contrast. */
+@Composable
+fun destructiveColor(): Color = if (LocalDark.current) DestructiveDark else Destructive
+
+/** Flat tonal card. No gradient, glow, or shadow. */
 @Composable
 fun BiteCard(
     modifier: Modifier = Modifier,
@@ -105,14 +113,12 @@ fun BiteTitle() {
 /** 36dp circular settings button with a minimalist gear drawn on a canvas. */
 @Composable
 fun GearButton(onClick: () -> Unit) {
-    val dark = LocalDark.current
-    val bg = if (dark) Color(0xFF181818) else MaterialTheme.colorScheme.surface
     val tint = MaterialTheme.colorScheme.onSurface
     Box(
         Modifier
             .size(36.dp)
             .clip(CircleShape)
-            .background(bg)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "Settings" },
         contentAlignment = Alignment.Center
@@ -166,17 +172,17 @@ fun BigAmount(amount: Int, modifier: Modifier = Modifier) {
 
 @Composable
 fun Avatar(name: String, size: Dp = 40.dp) {
+    val scheme = MaterialTheme.colorScheme
     Box(
         Modifier
             .size(size)
             .clip(CircleShape)
-            .background(SoftFill)
-            .border(1.dp, Hairline, CircleShape),
+            .background(scheme.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {
         Text(
             initials(name),
-            color = MaterialTheme.colorScheme.onSurface,
+            color = scheme.onSurface,
             fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold
         )
@@ -226,7 +232,7 @@ fun StatusPill(label: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** One rounded container holding the text input and the solid lime action on its right. */
+/** One rounded container holding the text input and the solid action on its right. */
 @Composable
 fun BiteInputBar(
     value: String,
