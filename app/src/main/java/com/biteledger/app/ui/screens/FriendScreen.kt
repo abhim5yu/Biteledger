@@ -380,7 +380,7 @@ private fun HistoryRow(
                     .background(if (food) Color(0xFF18382B) else Color(0xFFF3F4F6)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(if (food) "♨" else "▣", color = if (food) Green else Color(0xFF65C9F2), fontSize = 20.sp)
+                Text(if (food) "♨" else "▣", color = if (food) Green else Color(0xFF6B7280), fontSize = 20.sp)
             }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
