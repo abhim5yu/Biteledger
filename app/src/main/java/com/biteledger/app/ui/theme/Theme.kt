@@ -21,12 +21,12 @@ private val DarkColors = darkColorScheme(
     onSecondaryContainer = Color.White,
     background = Color(0xFF101010),
     onBackground = Color.White,
-    surface = Color(0xFF171717),
+    surface = Color(0xFF202020),
     onSurface = Color.White,
-    surfaceVariant = Color(0xFF242424),
+    surfaceVariant = Color(0xFF2A2A2A),
     onSurfaceVariant = Color(0xFFAAAAAA),
-    outline = Color(0xFF353535),
-    outlineVariant = Color(0xFF353535),
+    outline = Color(0xFF3A3A3A),
+    outlineVariant = Color(0xFF3A3A3A),
     error = Color(0xFFFF7A7A)
 )
 
