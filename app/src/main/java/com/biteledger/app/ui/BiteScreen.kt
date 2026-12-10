@@ -23,14 +23,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.biteledger.app.ui.screens.FriendScreen
+import com.biteledger.app.ui.screens.HistoryScreen
 import com.biteledger.app.ui.screens.HomeScreen
+import com.biteledger.app.ui.screens.PeopleScreen
 import com.biteledger.app.ui.screens.SettingsScreen
 import kotlinx.coroutines.launch
 
 @Composable
 fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
     var selected by rememberSaveable { mutableStateOf<Long?>(null) }
-    var showSettings by rememberSaveable { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableStateOf("Home") }
     val friends by vm.friends.collectAsStateWithLifecycle()
     val total by vm.totalOwed.collectAsStateWithLifecycle()
     val entries by vm.allEntries.collectAsStateWithLifecycle()
@@ -39,8 +41,8 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    BackHandler(enabled = showSettings || current != null) {
-        if (showSettings) showSettings = false else selected = null
+    BackHandler(enabled = selected != null || tab != "Home") {
+        if (selected != null) selected = null else tab = "Home"
     }
 
     LaunchedEffect(vm) {
@@ -63,25 +65,40 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
     ) {
         Box(Modifier.fillMaxSize()) {
             when {
-                showSettings -> SettingsScreen(
-                    theme = theme,
-                    onTheme = onTheme,
-                    onBack = { showSettings = false }
-                )
-                current == null -> HomeScreen(
-                    friends = friends,
-                    entries = entries,
-                    total = total,
-                    onAdd = vm::addFriend,
-                    onQuick = { id -> vm.addFood(id) },
-                    onOpen = { selected = it },
-                    onSettings = { showSettings = true }
-                )
-                else -> FriendScreen(
+                selected != null && current != null -> FriendScreen(
                     row = current,
                     vm = vm,
                     onBack = { selected = null },
                     onRemoved = { selected = null }
+                )
+                tab == "Settings" -> SettingsScreen(
+                    theme = theme,
+                    onTheme = onTheme,
+                    onBack = { tab = "Home" }
+                )
+                tab == "People" -> PeopleScreen(
+                    friends = friends,
+                    onOpen = { selected = it },
+                    onHome = { tab = "Home" },
+                    onSettings = { tab = "Settings" }
+                )
+                tab == "History" -> HistoryScreen(
+                    entries = entries,
+                    friends = friends,
+                    onHome = { tab = "Home" },
+                    onPeople = { tab = "People" },
+                    onSettings = { tab = "Settings" }
+                )
+                else -> HomeScreen(
+                    friends = friends,
+                    entries = entries,
+                    total = total,
+                    onAdd = vm::addFriend,
+                    onQuick = { id -> vm.addDailyFood(id) },
+                    onOpen = { selected = it },
+                    onPeople = { tab = "People" },
+                    onHistory = { tab = "History" },
+                    onSettings = { tab = "Settings" }
                 )
             }
             SnackbarHost(
