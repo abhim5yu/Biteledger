@@ -183,7 +183,7 @@ fun HomeScreen(
                     val personName = displayName(row.friend.name)
                     CleanLedgerCard(padding = 14.dp, onClick = { onOpen(row.friend.id) }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            InitialsAvatar(personName, size = 48.dp)
+                            InitialsAvatar(personName, size = 40.dp)
                             Spacer(Modifier.width(13.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
