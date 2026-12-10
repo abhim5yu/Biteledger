@@ -69,7 +69,8 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
                     row = current,
                     vm = vm,
                     onBack = { selected = null },
-                    onRemoved = { selected = null }
+                    onRemoved = { selected = null },
+                    onHistory = { selected = null; tab = "History" }
                 )
                 tab == "Settings" -> SettingsScreen(
                     theme = theme,
