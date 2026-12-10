@@ -50,7 +50,6 @@ import com.biteledger.app.ui.statusText
 import com.biteledger.app.ui.theme.Avatar
 import com.biteledger.app.ui.theme.BigAmount
 import com.biteledger.app.ui.theme.BiteCard
-import com.biteledger.app.ui.theme.GearButton
 
 private val Blue = Color(0xFF65C9F2)
 private val Green = Color(0xFF62D99A)
@@ -64,6 +63,8 @@ fun HomeScreen(
     onAdd: (String) -> Unit,
     onQuick: (Long) -> Unit,
     onOpen: (Long) -> Unit,
+    onPeople: () -> Unit,
+    onHistory: () -> Unit,
     onSettings: () -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
@@ -117,8 +118,6 @@ fun HomeScreen(
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    Spacer(Modifier.width(10.dp))
-                    GearButton(onSettings)
                 }
             }
 
@@ -254,7 +253,7 @@ fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.weight(1f))
-                        Text("See all  ›", color = Blue, fontSize = 13.sp)
+                        Text("See all  ›", modifier = Modifier.clickable { onHistory() }.padding(8.dp), color = Blue, fontSize = 13.sp)
                     }
                     Spacer(Modifier.height(12.dp))
                     if (recentEntries.isEmpty()) {
@@ -314,10 +313,11 @@ fun HomeScreen(
             }
         }
 
-        BottomNavigation(
+        AppBottomNavigation(
             modifier = Modifier.align(Alignment.BottomCenter),
+            selected = "Home",
             onHome = { filter = "All" },
-            onPeople = { filter = "Owed" },
+            onPeople = onPeople,
             onSettings = onSettings
         )
     }
@@ -396,46 +396,3 @@ private fun EmptyFriendsState(hasFriends: Boolean) {
     }
 }
 
-@Composable
-private fun BottomNavigation(
-    modifier: Modifier = Modifier,
-    onHome: () -> Unit,
-    onPeople: () -> Unit,
-    onSettings: () -> Unit
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-    ) {
-        Row(
-            Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            NavigationItem("⌂", "Home", true, onHome)
-            NavigationItem("♧", "People", false, onPeople)
-            NavigationItem("⚙", "Settings", false, onSettings)
-        }
-    }
-}
-
-@Composable
-private fun NavigationItem(icon: String, label: String, selected: Boolean, onClick: () -> Unit) {
-    Column(
-        Modifier.clip(RoundedCornerShape(20.dp))
-            .background(if (selected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 25.dp, vertical = 7.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(icon, fontSize = 22.sp, color = if (selected) Blue else MaterialTheme.colorScheme.onSurface)
-        Text(
-            label,
-            fontSize = 11.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) Blue else MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
