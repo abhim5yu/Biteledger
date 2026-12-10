@@ -95,12 +95,5 @@ fun PeopleScreen(
                 }
             }
         }
-        AppBottomNavigation(
-            modifier = Modifier.align(Alignment.BottomCenter),
-            selected = "People",
-            onHome = onHome,
-            onPeople = {},
-            onSettings = onSettings
-        )
     }
 }
