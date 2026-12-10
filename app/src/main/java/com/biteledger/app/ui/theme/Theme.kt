@@ -9,26 +9,28 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 val Lime = Color.White
-val Obsidian = Color(0xFF0B0C0E)
+val Obsidian = DarkCanvas
 val Muted = MutedInk
 
 val LocalDark = staticCompositionLocalOf { false }
 
 private val DarkColors = darkColorScheme(
-    primary = Color.White,
-    onPrimary = Ink,
-    secondaryContainer = Color(0xFF242424),
-    onSecondaryContainer = Color.White,
-    background = Color(0xFF101010),
-    onBackground = Color.White,
-    surface = Color(0xFF202020),
-    onSurface = Color.White,
+    primary = DarkInk,
+    onPrimary = Color(0xFF111111),
+    secondary = DarkSoftFill,
+    onSecondary = DarkInk,
+    secondaryContainer = DarkSoftFill,
+    onSecondaryContainer = DarkInk,
+    background = DarkCanvas,
+    onBackground = DarkInk,
+    surface = DarkPaper,
+    onSurface = DarkInk,
     surfaceTint = Color.Transparent,
-    surfaceVariant = Color(0xFF2A2A2A),
-    onSurfaceVariant = Color(0xFFAAAAAA),
-    outline = Color(0xFF3A3A3A),
-    outlineVariant = Color(0xFF3A3A3A),
-    error = Color(0xFFFF7A7A)
+    surfaceVariant = DarkSoftFill,
+    onSurfaceVariant = DarkMutedInk,
+    outline = Color.Transparent,
+    outlineVariant = Color.Transparent,
+    error = DarkInk
 )
 
 private val LightColors = lightColorScheme(
@@ -45,9 +47,9 @@ private val LightColors = lightColorScheme(
     surfaceTint = Color.Transparent,
     surfaceVariant = SoftFill,
     onSurfaceVariant = MutedInk,
-    outline = Hairline,
-    outlineVariant = Hairline,
-    error = Destructive
+    outline = Color.Transparent,
+    outlineVariant = Color.Transparent,
+    error = Ink
 )
 
 @Composable
@@ -56,7 +58,6 @@ fun BiteTheme(
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    // Dynamic wallpaper palettes are intentionally not applied. BiteLedger uses a fixed editorial palette.
     CompositionLocalProvider(LocalDark provides dark) {
         MaterialTheme(
             colorScheme = if (dark) DarkColors else LightColors,
