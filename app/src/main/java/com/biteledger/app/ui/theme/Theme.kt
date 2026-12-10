@@ -28,9 +28,9 @@ private val DarkColors = darkColorScheme(
     surfaceTint = Color.Transparent,
     surfaceVariant = DarkSoftFill,
     onSurfaceVariant = DarkMutedInk,
-    outline = Color.Transparent,
-    outlineVariant = Color.Transparent,
-    error = DarkInk
+    outline = DarkOutline,
+    outlineVariant = DarkOutline,
+    error = DestructiveDark
 )
 
 private val LightColors = lightColorScheme(
@@ -47,9 +47,9 @@ private val LightColors = lightColorScheme(
     surfaceTint = Color.Transparent,
     surfaceVariant = SoftFill,
     onSurfaceVariant = MutedInk,
-    outline = Color.Transparent,
-    outlineVariant = Color.Transparent,
-    error = Ink
+    outline = LightOutline,
+    outlineVariant = LightOutline,
+    error = Destructive
 )
 
 @Composable
