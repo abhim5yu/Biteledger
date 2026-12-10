@@ -38,16 +38,16 @@ fun PeopleScreen(
     val scheme = MaterialTheme.colorScheme
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
-            Modifier.fillMaxSize().padding(horizontal = 22.dp),
-            contentPadding = PaddingValues(top = 28.dp, bottom = 112.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(top = 24.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Text("People", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = scheme.onBackground)
+                Text("People", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = scheme.onBackground)
                 Spacer(Modifier.height(5.dp))
                 Text(
                     "Everyone you're tracking shared food expenses with.",
-                    fontSize = 14.sp,
+                    fontSize = 13.sp,
                     color = scheme.onSurfaceVariant
                 )
             }
