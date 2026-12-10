@@ -34,6 +34,10 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
     private val _events = MutableSharedFlow<UndoEvent>(extraBufferCapacity = 16)
     val events: SharedFlow<UndoEvent> = _events.asSharedFlow()
 
+    val allEntries: StateFlow<List<EntryEntity>> = dao.entries()
+        .map { rows -> rows.sortedByDescending { it.timestamp } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     val friends: StateFlow<List<FriendRow>> = combine(dao.friends(), dao.entries()) { friends, entries ->
         val today = LocalDate.now()
         friends.map { f ->
