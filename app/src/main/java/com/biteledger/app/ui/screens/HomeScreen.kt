@@ -51,9 +51,9 @@ import com.biteledger.app.ui.theme.Avatar
 import com.biteledger.app.ui.theme.BigAmount
 import com.biteledger.app.ui.theme.BiteCard
 
-private val Blue = Color(0xFF65C9F2)
-private val Green = Color(0xFF62D99A)
-private val Rose = Color(0xFFFF858B)
+private val Blue = Color(0xFF6B7280)
+private val Green = Color(0xFF10B981)
+private val Rose = Color(0xFFE11D48)
 
 @Composable
 fun HomeScreen(
@@ -124,7 +124,11 @@ fun HomeScreen(
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     listOf("All", "Owed", "Settled").forEach { option ->
-                        FilterChip(option, filter == option) { filter = option }
+                        com.biteledger.app.ui.components.CleanFilterPill(
+                            label = option,
+                            selected = filter == option,
+                            onClick = { filter = option }
+                        )
                     }
                 }
             }
@@ -262,12 +266,12 @@ fun HomeScreen(
                             ) {
                                 Box(
                                     Modifier.size(42.dp).clip(CircleShape)
-                                        .background(if (entry.type == TYPE_FOOD) Color(0xFF18382B) else Color(0xFF173443)),
+                                        .background(if (entry.type == TYPE_FOOD) Color(0xFF18382B) else Color(0xFFF3F4F6)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
                                         if (entry.type == TYPE_FOOD) "♨" else "▣",
-                                        color = if (entry.type == TYPE_FOOD) Green else Blue,
+                                        color = if (entry.type == TYPE_FOOD) Green else Color(0xFF6B7280),
                                         fontSize = 20.sp
                                     )
                                 }
