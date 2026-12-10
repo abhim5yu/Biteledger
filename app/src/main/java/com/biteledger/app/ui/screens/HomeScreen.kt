@@ -204,7 +204,14 @@ fun HomeScreen(
                                     )
                                 }
                             }
-                            if (row.owed > 0) {
+                            if (row.owed > 0 && row.foodToday) {
+                                Text(
+                                    "✓ Added today",
+                                    color = Green,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            } else if (row.owed > 0) {
                                 Surface(
                                     onClick = { onQuick(row.friend.id) },
                                     shape = RoundedCornerShape(50),
