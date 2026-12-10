@@ -54,8 +54,8 @@ import com.biteledger.app.ui.dateText
 import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.money
 import com.biteledger.app.ui.statusText
-import com.biteledger.app.ui.theme.Avatar
-import com.biteledger.app.ui.theme.BiteCard
+import com.biteledger.app.ui.components.InitialsAvatar
+import com.biteledger.app.ui.components.CleanLedgerCard
 import com.biteledger.app.ui.theme.biteFieldColors
 
 private val Green = Color(0xFF10B981)
@@ -126,9 +126,9 @@ fun FriendScreen(
         }
 
         item {
-            BiteCard(padding = 17.dp) {
+            CleanLedgerCard(padding = 17.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(name, size = 58.dp)
+                    InitialsAvatar(name, size = 58.dp)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(name, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
@@ -185,7 +185,7 @@ fun FriendScreen(
         }
 
         item {
-            BiteCard(padding = 16.dp) {
+            CleanLedgerCard(padding = 16.dp) {
                 Text(
                     if (editing != null) "Edit entry" else "Add entry",
                     fontSize = 18.sp,
@@ -373,7 +373,7 @@ private fun HistoryRow(
 ) {
     val food = entry.type == TYPE_FOOD
     val scheme = MaterialTheme.colorScheme
-    BiteCard(padding = 14.dp) {
+    CleanLedgerCard(padding = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(42.dp).clip(CircleShape)
