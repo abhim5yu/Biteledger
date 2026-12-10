@@ -62,7 +62,7 @@ fun BiteCard(
     padding: Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(18.dp)
     val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     val body: @Composable () -> Unit = {
         Column(
@@ -77,6 +77,8 @@ fun BiteCard(
             shape = shape,
             color = MaterialTheme.colorScheme.surface,
             border = border,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
             content = body
         )
     } else {
@@ -172,8 +174,8 @@ fun Avatar(name: String, size: Dp = 40.dp) {
         Modifier
             .size(size)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+            .background(SoftFill)
+            .border(1.dp, Hairline, CircleShape),
         contentAlignment = Alignment.Center
     ) {
         Text(
