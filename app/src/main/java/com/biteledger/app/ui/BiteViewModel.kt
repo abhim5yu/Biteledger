@@ -18,6 +18,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.ConcurrentHashMap
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -30,6 +33,8 @@ data class FriendRow(val friend: FriendEntity, val owed: Int, val foodToday: Boo
 data class UndoEvent(val entryId: Long, val message: String)
 
 class BiteViewModel(private val dao: BiteDao) : ViewModel() {
+
+    private val dailyFoodLocks = ConcurrentHashMap<Long, Mutex>()
 
     private val _events = MutableSharedFlow<UndoEvent>(extraBufferCapacity = 16)
     val events: SharedFlow<UndoEvent> = _events.asSharedFlow()
@@ -77,6 +82,23 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
         }
     }
 
+    /** Adds the standard ₹25 daily food entry at most once per person per local calendar day. */
+    fun addDailyFood(friendId: Long) {
+        viewModelScope.launch {
+            val lock = dailyFoodLocks.getOrPut(friendId) { Mutex() }
+            lock.withLock {
+                val zone = ZoneId.systemDefault()
+                val today = LocalDate.now(zone)
+                val start = today.atStartOfDay(zone).toInstant().toEpochMilli()
+                val end = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+                if (dao.hasFoodEntryBetween(friendId, start, end)) return@withLock
+                val id = dao.insertEntry(
+                    EntryEntity(friendId = friendId, type = TYPE_FOOD, amount = FOOD_PRICE, note = "Food", timestamp = System.currentTimeMillis())
+                )
+                _events.emit(UndoEvent(id, "${money(FOOD_PRICE)} added"))
+            }
+        }
+    }
     fun receive(friendId: Long, amount: Int, note: String) {
         viewModelScope.launch {
             val id = dao.insertEntry(
