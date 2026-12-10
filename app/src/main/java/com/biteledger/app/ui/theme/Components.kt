@@ -87,6 +87,8 @@ fun BiteCard(
             shape = shape,
             color = MaterialTheme.colorScheme.surface,
             border = border,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
             content = body
         )
     }
