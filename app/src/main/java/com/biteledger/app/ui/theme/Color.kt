@@ -2,7 +2,7 @@ package com.biteledger.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Canvas = Color(0xFFFAFAFA)
+val CanvasColor = Color(0xFFFAFAFA)
 val Paper = Color(0xFFFFFFFF)
 val Hairline = Color(0xFFE5E7EB)
 val Ink = Color(0xFF111827)
