@@ -169,7 +169,7 @@ fun FriendScreen(
                 }
             } else {
                 Button(
-                    onClick = { vm.addFood(friendId) },
+                    onClick = { vm.addDailyFood(friendId) },
                     modifier = Modifier.fillMaxWidth().height(54.dp),
                     shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(
