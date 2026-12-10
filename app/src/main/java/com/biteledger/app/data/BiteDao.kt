@@ -18,6 +18,9 @@ interface BiteDao {
     @Query("SELECT * FROM entries WHERE friendId = :friendId ORDER BY timestamp DESC")
     fun entriesFor(friendId: Long): Flow<List<EntryEntity>>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM entries WHERE friendId = :friendId AND type = 'food' AND timestamp >= :start AND timestamp < :end)")
+    suspend fun hasFoodEntryBetween(friendId: Long, start: Long, end: Long): Boolean
+
     @Insert
     suspend fun insertFriend(friend: FriendEntity): Long
 
