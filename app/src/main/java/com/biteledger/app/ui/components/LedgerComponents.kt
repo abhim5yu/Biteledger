@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -96,6 +98,58 @@ fun CleanFilterPill(
             color = Ink,
             fontSize = 14.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+fun FloatingBottomNav(
+    selected: String,
+    onHome: () -> Unit,
+    onPeople: () -> Unit,
+    onSettings: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val active = if (selected == "History") "Home" else selected
+    Surface(
+        modifier = modifier.fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .navigationBarsPadding()
+            .padding(bottom = 10.dp),
+        shape = RoundedCornerShape(28.dp),
+        color = Paper,
+        contentColor = Ink,
+        border = BorderStroke(1.dp, Hairline),
+        tonalElevation = 0.dp,
+        shadowElevation = 6.dp
+    ) {
+        Row(
+            Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FloatingNavItem("⌂", "Home", active == "Home", onHome)
+            FloatingNavItem("♧", "People", active == "People", onPeople)
+            FloatingNavItem("⚙", "Settings", active == "Settings", onSettings)
+        }
+    }
+}
+
+@Composable
+private fun FloatingNavItem(icon: String, label: String, selected: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier.clip(RoundedCornerShape(16.dp))
+            .background(if (selected) SoftFill else Paper)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 25.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(icon, fontSize = 22.sp, color = if (selected) Ink else MutedInk)
+        Text(
+            label,
+            fontSize = 11.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = if (selected) Ink else MutedInk
         )
     }
 }
