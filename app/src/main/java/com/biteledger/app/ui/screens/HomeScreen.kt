@@ -52,8 +52,8 @@ import com.biteledger.app.ui.theme.BigAmount
 import com.biteledger.app.ui.components.CleanLedgerCard
 
 private val Blue = Color(0xFF6B7280)
-private val Green = Color(0xFF10B981)
-private val Rose = Color(0xFFE11D48)
+private val Green = Color(0xFF737373)
+private val Rose = Color(0xFF737373)
 
 @Composable
 fun HomeScreen(
@@ -266,12 +266,12 @@ fun HomeScreen(
                             ) {
                                 Box(
                                     Modifier.size(42.dp).clip(CircleShape)
-                                        .background(if (entry.type == TYPE_FOOD) Color(0xFF18382B) else Color(0xFFF3F4F6)),
+                                        .background(MaterialTheme.colorScheme.surfaceVariant),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
                                         if (entry.type == TYPE_FOOD) "♨" else "▣",
-                                        color = if (entry.type == TYPE_FOOD) Green else Color(0xFF6B7280),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontSize = 20.sp
                                     )
                                 }
