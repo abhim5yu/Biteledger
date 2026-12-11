@@ -320,10 +320,6 @@ fun FriendScreen(
                         onEdit = { editingId = entry.id },
                         onDelete = { if (deletingId == entry.id) { vm.deleteEntry(entry); deletingId = null } else deletingId = entry.id })
                 }
-                OutlinedButton(onClick = { vm.addFoodOnDate(friendId, selected) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    shape = RoundedCornerShape(50), border = BorderStroke(1.dp, scheme.outline)) {
-                    Text("+ ₹25 for selected date", color = scheme.onSurface)
-                }
             }
         }
 
