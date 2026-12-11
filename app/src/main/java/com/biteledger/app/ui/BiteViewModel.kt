@@ -27,7 +27,9 @@ import java.time.ZoneId
 
 const val FOOD_PRICE = 25
 
-data class FriendRow(val friend: FriendEntity, val owed: Int, val foodToday: Boolean)
+data class FriendRow(val friend: FriendEntity, val owed: Int, val foodToday: Boolean) {
+    val advanceDays: Int get() = if (owed < 0) -owed / FOOD_PRICE else 0
+}
 
 /** Emitted after an entry is added so the UI can offer Undo. */
 data class UndoEvent(val entryId: Long, val message: String)
@@ -43,6 +45,7 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
         .map { rows -> rows.sortedByDescending { it.timestamp } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    // Positive balance is owed; negative balance is advance credit.
     val friends: StateFlow<List<FriendRow>> = combine(dao.friends(), dao.entries()) { friends, entries ->
         val today = LocalDate.now()
         friends.map { f ->
@@ -67,18 +70,24 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
         viewModelScope.launch { dao.insertFriend(FriendEntity(name = clean)) }
     }
 
-    fun addFood(friendId: Long, amount: Int = FOOD_PRICE, note: String = "Food") {
+    fun addFood(friendId: Long, amount: Int = FOOD_PRICE, note: String = "Food", timestamp: Long = System.currentTimeMillis()) {
         viewModelScope.launch {
             val id = dao.insertEntry(
-                EntryEntity(
-                    friendId = friendId,
-                    type = TYPE_FOOD,
-                    amount = amount,
-                    note = note.trim(),
-                    timestamp = System.currentTimeMillis()
-                )
+                EntryEntity(friendId = friendId, type = TYPE_FOOD, amount = amount, note = note.trim(), timestamp = timestamp)
             )
             _events.emit(UndoEvent(id, "${money(amount)} added"))
+        }
+    }
+
+    fun addFoodOnDate(friendId: Long, date: LocalDate) {
+        val zone = ZoneId.systemDefault()
+        val start = date.atStartOfDay(zone).toInstant().toEpochMilli()
+        val end = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val timestamp = date.atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
+        viewModelScope.launch {
+            if (dao.hasFoodEntryBetween(friendId, start, end)) return@launch
+            val id = dao.insertEntry(EntryEntity(friendId = friendId, type = TYPE_FOOD, amount = FOOD_PRICE, note = "Food", timestamp = timestamp))
+            _events.emit(UndoEvent(id, "${money(FOOD_PRICE)} added"))
         }
     }
 
@@ -99,22 +108,17 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
             }
         }
     }
+
     fun receive(friendId: Long, amount: Int, note: String) {
         viewModelScope.launch {
             val id = dao.insertEntry(
-                EntryEntity(
-                    friendId = friendId,
-                    type = TYPE_RECEIVED,
-                    amount = amount,
-                    note = note.trim(),
-                    timestamp = System.currentTimeMillis()
-                )
+                EntryEntity(friendId = friendId, type = TYPE_RECEIVED, amount = amount, note = note.trim(), timestamp = System.currentTimeMillis())
             )
             _events.emit(UndoEvent(id, "${money(amount)} received"))
         }
     }
 
-    /** Records a payment equal to the full amount owed. */
+    /** A payment reduces outstanding debt first; any remainder becomes advance credit. */
     fun settle(friendId: Long, owed: Int) {
         if (owed <= 0) return
         receive(friendId, owed, "Settled")
