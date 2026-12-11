@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.biteledger.app.data.EntryEntity
 import com.biteledger.app.data.TYPE_FOOD
-import com.biteledger.app.data.TYPE_RECEIVED
 import com.biteledger.app.ui.BiteViewModel
 import com.biteledger.app.ui.FriendRow
 import com.biteledger.app.ui.dateText
@@ -79,7 +78,6 @@ fun FriendScreen(
     val entries by entriesFlow.collectAsStateWithLifecycle(initialValue = emptyList())
 
     var amount by rememberSaveable { mutableStateOf("") }
-    var entryType by rememberSaveable { mutableStateOf(TYPE_FOOD) }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
@@ -91,7 +89,6 @@ fun FriendScreen(
     LaunchedEffect(editing?.id) {
         if (editing != null) {
             amount = editing.amount.toString()
-            entryType = editing.type
         }
     }
 
@@ -101,14 +98,11 @@ fun FriendScreen(
         val currentEdit = editing
         if (currentEdit != null) {
             vm.saveEdit(currentEdit, value, currentEdit.note)
-        } else if (entryType == TYPE_FOOD) {
-            vm.addFood(friendId, value, "Food")
         } else {
             vm.receive(friendId, value, "")
         }
         amount = ""
         editingId = null
-        entryType = TYPE_FOOD
     }
 
     LazyColumn(
@@ -193,31 +187,24 @@ fun FriendScreen(
         item {
             CleanLedgerCard(padding = 16.dp) {
                 Text(
-                    if (editing != null) "Edit entry" else "Add entry",
+                    when {
+                        editing?.type == TYPE_FOOD -> "Edit food entry"
+                        editing != null -> "Edit payment"
+                        else -> "Add payment"
+                    },
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = scheme.onSurface
                 )
                 Spacer(Modifier.height(13.dp))
-                Row(
+                Box(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(50))
-                        .background(scheme.background)
-                        .border(1.dp, scheme.outline, RoundedCornerShape(50))
-                        .padding(3.dp)
+                        .background(scheme.surfaceVariant)
+                        .padding(vertical = 13.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    EntryTypeOption(
-                        label = "♨   Add food",
-                        selected = entryType == TYPE_FOOD,
-                        modifier = Modifier.weight(1f),
-                        onClick = { if (editing == null) entryType = TYPE_FOOD }
-                    )
-                    EntryTypeOption(
-                        label = "▣   Received",
-                        selected = entryType == TYPE_RECEIVED,
-                        modifier = Modifier.weight(1f),
-                        onClick = { if (editing == null) entryType = TYPE_RECEIVED }
-                    )
+                    Text("▣   Received", color = scheme.onSurface, fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.height(13.dp))
                 Text(
@@ -264,7 +251,7 @@ fun FriendScreen(
                 }
                 if (editing != null) {
                     TextButton(
-                        onClick = { editingId = null; amount = ""; entryType = TYPE_FOOD },
+                        onClick = { editingId = null; amount = "" },
                         modifier = Modifier.align(Alignment.End)
                     ) { Text("Cancel edit") }
                 }
@@ -351,30 +338,6 @@ fun FriendScreen(
             dismissButton = {
                 TextButton(onClick = { confirmRemove = false }) { Text("Cancel") }
             }
-        )
-    }
-}
-
-@Composable
-private fun EntryTypeOption(
-    label: String,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val scheme = MaterialTheme.colorScheme
-    Box(
-        modifier = modifier.height(46.dp)
-            .clip(RoundedCornerShape(50))
-            .background(if (selected) scheme.surfaceVariant else scheme.background)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            label,
-            color = scheme.onSurface,
-            fontSize = 13.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
         )
     }
 }
