@@ -57,6 +57,10 @@ import com.biteledger.app.ui.statusText
 import com.biteledger.app.ui.components.InitialsAvatar
 import com.biteledger.app.ui.components.CleanLedgerCard
 import com.biteledger.app.ui.theme.biteFieldColors
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.TextStyle
+import java.util.Locale
 
 private val Green = Color(0xFF737373)
 private val Rose = Color(0xFF737373)
@@ -79,6 +83,8 @@ fun FriendScreen(
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
+    var selectedDate by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
+    var displayedMonth by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     val editing = entries.firstOrNull { it.id == editingId }
     val scheme = MaterialTheme.colorScheme
 
@@ -141,7 +147,7 @@ fun FriendScreen(
                                 fontSize = 16.sp
                             )
                             Spacer(Modifier.width(7.dp))
-                            Text(statusText(row.owed), fontSize = 13.sp, color = scheme.onSurfaceVariant)
+                            Text(if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                         }
                     }
                     Box(Modifier.width(1.dp).height(66.dp).background(scheme.outline))
@@ -266,46 +272,59 @@ fun FriendScreen(
         }
 
         item {
-            Row(
-                Modifier.fillMaxWidth().padding(top = 2.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "History",
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = scheme.onBackground
-                )
-                Spacer(Modifier.weight(1f))
-                Text("See all  ›", modifier = Modifier.clickable { onHistory() }.padding(8.dp), color = Color(0xFF6B7280), fontSize = 13.sp)
-            }
-        }
-
-        if (entries.isEmpty()) {
-            item {
-                Text(
-                    "No entries yet",
-                    color = scheme.onSurfaceVariant,
-                    fontSize = 14.sp,
-                    modifier = Modifier.padding(vertical = 5.dp)
-                )
-            }
-        }
-
-        items(entries, key = { it.id }) { entry ->
-            HistoryRow(
-                entry = entry,
-                confirmingDelete = deletingId == entry.id,
-                onEdit = { editingId = entry.id },
-                onDelete = {
-                    if (deletingId == entry.id) {
-                        vm.deleteEntry(entry)
-                        deletingId = null
-                    } else {
-                        deletingId = entry.id
+            val month = YearMonth.parse(displayedMonth)
+            val selected = LocalDate.parse(selectedDate)
+            val foodDates = entries.filter { it.type == TYPE_FOOD }.map {
+                java.time.Instant.ofEpochMilli(it.timestamp).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+            }.toSet()
+            CleanLedgerCard(padding = 16.dp) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Monthly calendar", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { displayedMonth = month.minusMonths(1).toString() }) { Text("‹") }
+                    Text(month.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()) + " " + month.year, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
+                    TextButton(onClick = { displayedMonth = month.plusMonths(1).toString() }) { Text("›") }
+                }
+                Row(Modifier.fillMaxWidth()) {
+                    listOf("M", "T", "W", "T", "F", "S", "S").forEach { label ->
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Text(label, color = scheme.onSurfaceVariant, fontSize = 12.sp) }
                     }
                 }
-            )
+                val offset = month.atDay(1).dayOfWeek.value - 1
+                val cells = ((offset + month.lengthOfMonth() + 6) / 7) * 7
+                for (week in 0 until cells / 7) {
+                    Row(Modifier.fillMaxWidth()) {
+                        for (column in 0..6) {
+                            val day = week * 7 + column - offset + 1
+                            if (day in 1..month.lengthOfMonth()) {
+                                val date = month.atDay(day)
+                                val marked = date in foodDates
+                                val isSelected = date == selected
+                                Box(Modifier.weight(1f).padding(vertical = 3.dp).size(38.dp).clip(CircleShape)
+                                    .background(if (marked) scheme.onSurface else if (isSelected) scheme.surfaceVariant else Color.Transparent)
+                                    .clickable { selectedDate = date.toString() }, contentAlignment = Alignment.Center) {
+                                    Text("$day", color = if (marked) scheme.surface else scheme.onSurface, fontWeight = if (isSelected || marked) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp)
+                                }
+                            } else Spacer(Modifier.weight(1f).size(38.dp))
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("Selected: " + selected.format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy")), color = scheme.onSurfaceVariant, fontSize = 13.sp)
+                val dayEntries = entries.filter {
+                    java.time.Instant.ofEpochMilli(it.timestamp).atZone(java.time.ZoneId.systemDefault()).toLocalDate() == selected
+                }
+                if (dayEntries.isEmpty()) Text("No entries on this date", color = scheme.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
+                else dayEntries.forEach { entry ->
+                    HistoryRow(entry, deletingId == entry.id,
+                        onEdit = { editingId = entry.id },
+                        onDelete = { if (deletingId == entry.id) { vm.deleteEntry(entry); deletingId = null } else deletingId = entry.id })
+                }
+                OutlinedButton(onClick = { vm.addFoodOnDate(friendId, selected) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    shape = RoundedCornerShape(50), border = BorderStroke(1.dp, scheme.outline)) {
+                    Text("+ ₹25 for selected date", color = scheme.onSurface)
+                }
+            }
         }
 
         item {
