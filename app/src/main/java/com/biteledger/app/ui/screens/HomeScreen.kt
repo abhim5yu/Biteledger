@@ -34,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -179,7 +181,18 @@ fun HomeScreen(
             } else {
                 items(visibleFriends, key = { it.friend.id }) { row ->
                     val personName = displayName(row.friend.name)
-                    CleanLedgerCard(padding = 14.dp, onClick = { onOpen(row.friend.id) }) {
+                    Surface(
+                        onClick = { onOpen(row.friend.id) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        color = personBarColor(
+                            row.friend.id,
+                            MaterialTheme.colorScheme.background.luminance() < 0.5f
+                        ),
+                        tonalElevation = 0.dp,
+                        shadowElevation = 0.dp
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             InitialsAvatar(personName, size = 40.dp)
                             Spacer(Modifier.width(13.dp))
@@ -227,6 +240,7 @@ fun HomeScreen(
                                     )
                                 }
                             }
+                        }
                         }
                     }
                 }
