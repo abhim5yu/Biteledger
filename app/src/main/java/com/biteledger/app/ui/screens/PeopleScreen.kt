@@ -81,7 +81,7 @@ fun PeopleScreen(
                             Column(Modifier.weight(1f)) {
                                 Text(name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
                                 Spacer(Modifier.height(4.dp))
-                                Text(statusText(row.owed), fontSize = 13.sp, color = scheme.onSurfaceVariant)
+                                Text(if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                             }
                             Text(
                                 money(kotlin.math.abs(row.owed)),
