@@ -200,7 +200,7 @@ fun HomeScreen(
                                     )
                                     Spacer(Modifier.width(7.dp))
                                     Text(
-                                        statusText(row.owed),
+                                        if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed),
                                         fontSize = 13.sp,
                                         color = muted
                                     )
