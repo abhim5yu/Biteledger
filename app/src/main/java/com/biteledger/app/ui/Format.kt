@@ -15,7 +15,7 @@ fun dateText(ts: Long): String =
 
 fun statusText(owed: Int): String = when {
     owed > 0 -> "Owes you ${money(owed)}"
-    owed < 0 -> "Advance ${money(-owed)}"
+    owed < 0 -> "Advance ${money(-owed)} · ${-owed / 25} days left"
     else -> "Settled"
 }
 
