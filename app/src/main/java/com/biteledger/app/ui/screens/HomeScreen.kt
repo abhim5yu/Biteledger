@@ -261,6 +261,7 @@ fun HomeScreen(
                         }
                     }
                 }
+            }
 
             item {
                 CleanLedgerCard(padding = 16.dp) {
