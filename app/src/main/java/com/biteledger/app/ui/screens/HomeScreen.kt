@@ -19,6 +19,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -97,7 +102,7 @@ fun HomeScreen(
                                 color = MaterialTheme.colorScheme.onBackground
                             )
                             Spacer(Modifier.width(9.dp))
-                            Text("♟", color = muted, fontSize = 23.sp)
+                            
                         }
                         Text(
                             "Your shared food expenses",
@@ -202,12 +207,7 @@ fun HomeScreen(
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        if (row.owed > 0) "!" else "✓",
-                                        color = if (row.owed > 0) negative else positive,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 15.sp
-                                    )
+                                    Icon(if (row.owed > 0) Icons.Filled.Warning else Icons.Filled.Check, contentDescription = null, tint = if (row.owed > 0) negative else positive, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(7.dp))
                                     Text(
                                         if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed),
@@ -249,7 +249,7 @@ fun HomeScreen(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("◷", color = muted, fontSize = 23.sp)
+                        Icon(Icons.Filled.List, contentDescription = null, tint = muted, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(10.dp))
                         Text(
                             "Recent Activity",
@@ -283,11 +283,7 @@ fun HomeScreen(
                                         .background(MaterialTheme.colorScheme.surfaceVariant),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(
-                                        if (entry.type == TYPE_FOOD) "♨" else "▣",
-                                        color = muted,
-                                        fontSize = 20.sp
-                                    )
+                                    Icon(Icons.Filled.List, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
                                 }
                                 Spacer(Modifier.width(11.dp))
                                 Column(Modifier.weight(1f)) {
