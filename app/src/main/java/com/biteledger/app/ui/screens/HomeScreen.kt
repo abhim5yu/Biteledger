@@ -219,9 +219,7 @@ fun HomeScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     if (row.foodToday) {
-                                        Icon(Icons.Filled.Check, contentDescription = null, tint = positive, modifier = Modifier.size(15.dp))
-                                        Spacer(Modifier.width(5.dp))
-                                        Text("Added", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Icon(Icons.Filled.Check, contentDescription = "Expense added today", tint = positive, modifier = Modifier.size(18.dp))
                                     } else {
                                         Text("Add expense", color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     }
