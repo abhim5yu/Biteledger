@@ -20,6 +20,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -107,13 +115,15 @@ fun FriendScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(top = 20.dp, bottom = 32.dp),
+        contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onBack) {
-                    Text("← Back", color = scheme.onBackground, fontSize = 15.sp)
+                    Icon(Icons.Filled.ArrowBack, contentDescription = null, tint = scheme.onBackground)
+                    Spacer(Modifier.width(5.dp))
+                    Text("Back", color = scheme.onBackground, fontSize = 15.sp)
                 }
                 Spacer(Modifier.width(8.dp))
                 Text(
@@ -134,12 +144,7 @@ fun FriendScreen(
                         Text(name, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
                         Spacer(Modifier.height(5.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                if (row.owed == 0) "✓" else "!",
-                                color = if (row.owed == 0) Green else Rose,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            )
+                            Icon(if (row.owed == 0) Icons.Filled.Check else Icons.Filled.Warning, contentDescription = null, tint = if (row.owed == 0) Green else Rose, modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(7.dp))
                             Text(if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                         }
@@ -204,7 +209,10 @@ fun FriendScreen(
                         .padding(vertical = 13.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("▣   Received", color = scheme.onSurface, fontWeight = FontWeight.SemiBold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Filled.Receipt, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                        Text("Received", color = scheme.onSurface, fontWeight = FontWeight.SemiBold)
+                    }
                 }
                 Spacer(Modifier.height(13.dp))
                 Text(
@@ -317,7 +325,10 @@ fun FriendScreen(
                 shape = RoundedCornerShape(50),
                 border = BorderStroke(1.dp, scheme.outline)
             ) {
-                Text("♧   Remove friend", color = Rose, fontWeight = FontWeight.SemiBold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Filled.Delete, contentDescription = null, tint = Rose, modifier = Modifier.size(17.dp))
+                    Text("Remove friend", color = Rose, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
     }
@@ -358,7 +369,7 @@ private fun HistoryRow(
                     .background(scheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
-                Text(if (food) "♨" else "▣", color = scheme.onSurfaceVariant, fontSize = 20.sp)
+                Icon(if (food) Icons.Filled.Receipt else Icons.Filled.History, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
