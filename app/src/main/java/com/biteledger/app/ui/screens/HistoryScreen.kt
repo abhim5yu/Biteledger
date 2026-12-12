@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,8 +36,6 @@ import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.money
 import com.biteledger.app.ui.components.CleanLedgerCard
 
-private val HistoryBlue = Color(0xFF6B7280)
-private val HistoryGreen = Color(0xFF737373)
 
 @Composable
 fun HistoryScreen(
