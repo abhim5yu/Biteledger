@@ -87,7 +87,7 @@ fun HomeScreen(
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(top = 20.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(top = 24.dp, bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
@@ -98,8 +98,8 @@ fun HomeScreen(
                     Text(
                         "BiteLedger",
                         style = MaterialTheme.typography.headlineMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = (-0.6).sp
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.8).sp
                         ),
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -131,7 +131,7 @@ fun HomeScreen(
                                     )
                                 }
                             } else null,
-                            shape = androidx.compose.material3.ShapeDefaults.Small
+                            shape = RoundedCornerShape(50)
                         )
                     }
                 }
@@ -141,7 +141,7 @@ fun HomeScreen(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    color = MaterialTheme.colorScheme.primaryContainer,
                     tonalElevation = 0.dp
                 ) {
                     Row(
@@ -153,7 +153,7 @@ fun HomeScreen(
                                 "Total owed to you",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
                                 "₹${com.biteledger.app.ui.amountText(total)}",
@@ -199,11 +199,11 @@ fun HomeScreen(
                 item { EmptyFriendsState(friends.isNotEmpty()) }
             } else {
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         visibleFriends.forEachIndexed { index, row ->
                     val personName = displayName(row.friend.name)
-                    val topRadius = if (index == 0) 16.dp else 4.dp
-                    val bottomRadius = if (index == visibleFriends.lastIndex) 16.dp else 4.dp
+                    val topRadius = 20.dp
+                    val bottomRadius = 20.dp
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(
@@ -212,7 +212,7 @@ fun HomeScreen(
                             bottomEnd = bottomRadius,
                             bottomStart = bottomRadius
                         ),
-                        color = MaterialTheme.colorScheme.surface,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
                         tonalElevation = 0.dp,
                         onClick = { onOpen(row.friend.id) }
                     ) {
@@ -331,10 +331,7 @@ fun HomeScreen(
                                 )
                             }
                             if (index != recentEntries.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(start = 56.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
+                                Spacer(Modifier.height(3.dp))
                             }
                         }
                     }
