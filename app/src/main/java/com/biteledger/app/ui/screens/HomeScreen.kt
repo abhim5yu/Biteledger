@@ -19,6 +19,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -97,7 +103,7 @@ fun HomeScreen(
                                 color = MaterialTheme.colorScheme.onBackground
                             )
                             Spacer(Modifier.width(9.dp))
-                            Text("♟", color = muted, fontSize = 23.sp)
+                            
                         }
                         Text(
                             "Your shared food expenses",
@@ -185,10 +191,7 @@ fun HomeScreen(
                         onClick = { onOpen(row.friend.id) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
-                        color = personBarColor(
-                            row.friend.id,
-                            MaterialTheme.colorScheme.background.luminance() < 0.5f
-                        ),
+                        color = MaterialTheme.colorScheme.surface,
                         tonalElevation = 0.dp,
                         shadowElevation = 0.dp
                     ) {
@@ -205,12 +208,7 @@ fun HomeScreen(
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        if (row.owed > 0) "!" else "✓",
-                                        color = if (row.owed > 0) negative else positive,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 15.sp
-                                    )
+                                    Icon(if (row.owed > 0) Icons.Filled.Warning else Icons.Filled.Check, contentDescription = null, tint = if (row.owed > 0) negative else positive, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(7.dp))
                                     Text(
                                         if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed),
@@ -252,7 +250,7 @@ fun HomeScreen(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("◷", color = muted, fontSize = 23.sp)
+                        Icon(Icons.Filled.List, contentDescription = null, tint = muted, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(10.dp))
                         Text(
                             "Recent Activity",
@@ -261,12 +259,10 @@ fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.weight(1f))
-                        Text(
-                            "See all  ›",
-                            modifier = Modifier.clickable { onHistory() }.padding(8.dp),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 13.sp
-                        )
+                        Row(Modifier.clip(CircleShape).clickable { onHistory() }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("See all", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Icon(Icons.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                        }
                     }
                     Spacer(Modifier.height(12.dp))
                     if (recentEntries.isEmpty()) {
@@ -286,11 +282,7 @@ fun HomeScreen(
                                         .background(MaterialTheme.colorScheme.surfaceVariant),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(
-                                        if (entry.type == TYPE_FOOD) "♨" else "▣",
-                                        color = muted,
-                                        fontSize = 20.sp
-                                    )
+                                    Icon(Icons.Filled.List, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
                                 }
                                 Spacer(Modifier.width(11.dp))
                                 Column(Modifier.weight(1f)) {
@@ -358,19 +350,6 @@ fun HomeScreen(
     }
 }
 
-
-private fun personBarColor(id: Long, dark: Boolean): Color {
-    val colors = if (dark) listOf(
-        Color(0xFF382626), Color(0xFF392F22), Color(0xFF30351F),
-        Color(0xFF203530), Color(0xFF24303D), Color(0xFF32283B),
-        Color(0xFF3A2933)
-    ) else listOf(
-        Color(0xFFF2E4E4), Color(0xFFF2EADB), Color(0xFFECEEDF),
-        Color(0xFFDDECE8), Color(0xFFE1EAF3), Color(0xFFECE3F1),
-        Color(0xFFF1E2E9)
-    )
-    return colors[Math.floorMod(id, colors.size.toLong()).toInt()]
-}
 
 @Composable
 private fun EmptyFriendsState(hasFriends: Boolean) {

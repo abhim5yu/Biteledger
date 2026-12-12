@@ -16,13 +16,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,8 +36,6 @@ import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.money
 import com.biteledger.app.ui.components.CleanLedgerCard
 
-private val HistoryBlue = Color(0xFF6B7280)
-private val HistoryGreen = Color(0xFF737373)
 
 @Composable
 fun HistoryScreen(
@@ -50,11 +50,11 @@ fun HistoryScreen(
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(top = 24.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(top = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Text("History", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = scheme.onBackground)
+                Text("History", fontSize = 27.sp, fontWeight = FontWeight.Bold, color = scheme.onBackground)
                 Spacer(Modifier.height(5.dp))
                 Text("All recorded food entries and payments.", fontSize = 14.sp, color = scheme.onSurfaceVariant)
             }
@@ -78,11 +78,7 @@ fun HistoryScreen(
                                     .background(scheme.surfaceVariant),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    if (food) "♨" else "▣",
-                                    color = scheme.onSurfaceVariant,
-                                    fontSize = 20.sp
-                                )
+                                Icon(if (food) Icons.Filled.List else Icons.Filled.List, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(21.dp))
                             }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {

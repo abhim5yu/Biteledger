@@ -49,7 +49,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
-fun accentColor(): Color = if (LocalDark.current) Color.White else Color(0xFF171717)
+fun accentColor(): Color = MaterialTheme.colorScheme.primary
 
 /** Positive status (settled, added today). Theme-aware for contrast. */
 @Composable
@@ -68,7 +68,7 @@ fun BiteCard(
     padding: Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(24.dp)
     val body: @Composable () -> Unit = {
         Column(
             Modifier.fillMaxWidth().padding(padding),

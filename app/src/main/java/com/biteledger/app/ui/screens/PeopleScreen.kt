@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,11 +42,11 @@ fun PeopleScreen(
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(top = 24.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(top = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Text("People", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = scheme.onBackground)
+                Text("People", fontSize = 27.sp, fontWeight = FontWeight.Bold, color = scheme.onBackground)
                 Spacer(Modifier.height(5.dp))
                 Text(
                     "Everyone you're tracking shared food expenses with.",
@@ -89,7 +92,7 @@ fun PeopleScreen(
                                 fontWeight = FontWeight.Bold,
                                 color = scheme.onSurface
                             )
-                            Text("  ›", fontSize = 20.sp, color = scheme.onSurfaceVariant)
+                            Icon(Icons.Filled.ArrowForward, contentDescription = "Open person", tint = scheme.onSurfaceVariant)
                         }
                     }
                 }
