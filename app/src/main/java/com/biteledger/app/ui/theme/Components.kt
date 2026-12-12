@@ -152,8 +152,8 @@ fun BigAmount(amount: Int, modifier: Modifier = Modifier) {
         text = buildAnnotatedString {
             withStyle(
                 SpanStyle(
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = 23.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             ) { append("₹") }
