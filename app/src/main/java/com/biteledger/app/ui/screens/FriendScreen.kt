@@ -169,7 +169,7 @@ fun FriendScreen(
         item {
             if (row.foodToday) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text("✓ Added today", color = Green, fontWeight = FontWeight.SemiBold)
+                    Text("✓ Added today", color = positiveColor(), fontWeight = FontWeight.SemiBold)
                 }
             } else {
                 Button(
@@ -324,7 +324,7 @@ fun FriendScreen(
                 border = BorderStroke(1.dp, scheme.outline)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Filled.Delete, contentDescription = null, tint = Rose, modifier = Modifier.size(17.dp))
+                    Icon(Icons.Filled.Delete, contentDescription = null, tint = scheme.error, modifier = Modifier.size(17.dp))
                     Text("Remove friend", color = scheme.error, fontWeight = FontWeight.SemiBold)
                 }
             }
