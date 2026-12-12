@@ -2,7 +2,6 @@ package com.biteledger.app.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,17 +9,19 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -68,7 +68,7 @@ fun CleanFilterPill(
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 40.dp),
-        shape = RoundedCornerShape(8.dp),
+        shape = androidx.compose.material3.ShapeDefaults.Small,
         color = if (selected) scheme.secondaryContainer else scheme.surface,
         border = if (selected) null else BorderStroke(1.dp, scheme.outline),
         tonalElevation = 0.dp
@@ -80,7 +80,7 @@ fun CleanFilterPill(
         ) {
             if (selected) {
                 Icon(
-                    Icons.Filled.Check,
+                    Icons.Rounded.Check,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                     tint = scheme.onSecondaryContainer
@@ -105,62 +105,50 @@ fun FloatingBottomNav(
     modifier: Modifier = Modifier
 ) {
     val active = if (selected == "History") "Home" else selected
-    Surface(
-        modifier = modifier.fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .navigationBarsPadding()
-            .padding(bottom = 8.dp),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp,
-        shadowElevation = 0.dp
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            FloatingNavItem(Icons.Filled.Home, "Home", active == "Home", onHome, Modifier.weight(1f))
-            FloatingNavItem(Icons.Filled.Person, "People", active == "People", onPeople, Modifier.weight(1f))
-            FloatingNavItem(Icons.Filled.Settings, "Settings", active == "Settings", onSettings, Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun FloatingNavItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
     val scheme = MaterialTheme.colorScheme
-    Column(
-        modifier.clip(RoundedCornerShape(18.dp))
-            .clickable(role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+    NavigationBar(
+        modifier = modifier.fillMaxWidth(),
+        containerColor = scheme.surfaceContainer,
+        tonalElevation = 0.dp
     ) {
-        Box(
-            Modifier.size(width = 64.dp, height = 32.dp)
-                .clip(CircleShape)
-                .background(if (selected) scheme.secondaryContainer else MaterialTheme.colorScheme.surface),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(21.dp),
-                tint = if (selected) scheme.onSecondaryContainer else scheme.onSurfaceVariant
+        NavigationBarItem(
+            selected = active == "Home",
+            onClick = onHome,
+            icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
+            label = { Text("Home") },
+            colors = NavigationBarItemDefaults.colors(
+                indicatorColor = scheme.secondaryContainer,
+                selectedIconColor = scheme.onSecondaryContainer,
+                unselectedIconColor = scheme.onSurfaceVariant,
+                selectedTextColor = scheme.onSurface,
+                unselectedTextColor = scheme.onSurfaceVariant
             )
-        }
-        Text(
-            label,
-            fontSize = 12.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (selected) scheme.onSurface else scheme.onSurfaceVariant
+        )
+        NavigationBarItem(
+            selected = active == "People",
+            onClick = onPeople,
+            icon = { Icon(Icons.Rounded.Person, contentDescription = null) },
+            label = { Text("People") },
+            colors = NavigationBarItemDefaults.colors(
+                indicatorColor = scheme.secondaryContainer,
+                selectedIconColor = scheme.onSecondaryContainer,
+                unselectedIconColor = scheme.onSurfaceVariant,
+                selectedTextColor = scheme.onSurface,
+                unselectedTextColor = scheme.onSurfaceVariant
+            )
+        )
+        NavigationBarItem(
+            selected = active == "Settings",
+            onClick = onSettings,
+            icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
+            label = { Text("Settings") },
+            colors = NavigationBarItemDefaults.colors(
+                indicatorColor = scheme.secondaryContainer,
+                selectedIconColor = scheme.onSecondaryContainer,
+                unselectedIconColor = scheme.onSurfaceVariant,
+                selectedTextColor = scheme.onSurface,
+                unselectedTextColor = scheme.onSurfaceVariant
+            )
         )
     }
 }

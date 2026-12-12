@@ -16,17 +16,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -88,40 +90,27 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                "BiteLedger",
-                                fontSize = 24.sp,
-                                lineHeight = 30.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = (-1).sp,
-                                color = MaterialTheme.colorScheme.onBackground
+                MediumTopAppBar(
+                    title = {
+                        Text(
+                            "BiteLedger",
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontWeight = FontWeight.Normal
                             )
-                            Spacer(Modifier.width(9.dp))
-                            
+                        )
+                    },
+                    actions = {
+                        FilledTonalButton(
+                            onClick = { showAddFriend = true },
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+                        ) {
+                            Text("Add person")
                         }
-                        Text(
-                            "Shared meal & food splits",
-                            fontSize = 13.sp,
-                            color = muted
-                        )
-                    }
-                    Surface(
-                        onClick = { showAddFriend = true },
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.primary
-                    ) {
-                        Text(
-                            "+ Add person",
-                            modifier = Modifier.padding(horizontal = 15.dp, vertical = 12.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+                    },
+                    colors = androidx.compose.material3.TopAppBarDefaults.mediumTopAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    )
+                )
             }
 
             item {
@@ -138,7 +127,10 @@ fun HomeScreen(
 
             item {
                 CleanLedgerCard(padding = 18.dp) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 "Total owed to you",
@@ -147,6 +139,12 @@ fun HomeScreen(
                                 color = muted
                             )
                             BigAmount(total)
+                        }
+                        FilledTonalButton(
+                            onClick = onHistory,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                        ) {
+                            Text("View activity")
                         }
                     }
                 }
@@ -175,57 +173,50 @@ fun HomeScreen(
             if (visibleFriends.isEmpty()) {
                 item { EmptyFriendsState(friends.isNotEmpty()) }
             } else {
-                items(visibleFriends, key = { it.friend.id }) { row ->
-                    val personName = displayName(row.friend.name)
-                    Surface(
-                        onClick = { onOpen(row.friend.id) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 0.dp,
-                        shadowElevation = 0.dp
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            InitialsAvatar(personName, size = 40.dp)
-                            Spacer(Modifier.width(13.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    personName,
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Info, contentDescription = null, tint = muted, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(7.dp))
+                item {
+                    CleanLedgerCard(padding = 0.dp) {
+                        visibleFriends.forEachIndexed { index, row ->
+                            val personName = displayName(row.friend.name)
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { onOpen(row.friend.id) }
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                InitialsAvatar(personName, size = 40.dp)
+                                Spacer(Modifier.width(13.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        personName,
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(Modifier.height(4.dp))
                                     Text(
                                         if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed),
                                         fontSize = 13.sp,
-                                        color = muted
+                                        color = if (row.owed > 0) MaterialTheme.colorScheme.primary else muted
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { if (!row.foodToday) onQuick(row.friend.id) }
+                                ) {
+                                    Icon(
+                                        if (row.foodToday) Icons.Rounded.Check else Icons.Rounded.Add,
+                                        contentDescription = if (row.foodToday) "Expense added today" else "Add expense",
+                                        tint = if (row.foodToday) positive else MaterialTheme.colorScheme.primary
                                     )
                                 }
                             }
-                            Surface(
-                                onClick = { if (!row.foodToday) onQuick(row.friend.id) },
-                                enabled = !row.foodToday,
-                                shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                                color = if (row.foodToday) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
-                            ) {
-                                Row(
-                                    Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    if (row.foodToday) {
-                                        Icon(Icons.Filled.Check, contentDescription = "Expense added today", tint = positive, modifier = Modifier.size(18.dp))
-                                    } else {
-                                        Text("Add expense", color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                    }
-                                }
+                            if (index != visibleFriends.lastIndex) {
+                                Box(
+                                    Modifier.fillMaxWidth().padding(horizontal = 14.dp)
+                                        .height(1.dp)
+                                        .background(MaterialTheme.colorScheme.outlineVariant)
+                                )
                             }
-                        }
                         }
                     }
                 }
@@ -246,7 +237,7 @@ fun HomeScreen(
                         Spacer(Modifier.weight(1f))
                         Row(Modifier.clip(CircleShape).clickable { onHistory() }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("See all", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                            Icon(Icons.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         }
                     }
                     Spacer(Modifier.height(12.dp))
@@ -263,11 +254,11 @@ fun HomeScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
-                                    Modifier.size(42.dp).clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                                    Modifier.size(40.dp).clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.secondaryContainer),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Filled.ShoppingCart, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Rounded.Restaurant, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
                                 }
                                 Spacer(Modifier.width(11.dp))
                                 Column(Modifier.weight(1f)) {
@@ -275,7 +266,7 @@ fun HomeScreen(
                                         entry.note.takeIf { it.isNotBlank() && it != "Food" } ?: if (entry.type == TYPE_FOOD) "Lunch split" else "Payment received",
                                         color = MaterialTheme.colorScheme.onSurface,
                                         fontSize = 14.sp,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontWeight = FontWeight.Medium,
                                         maxLines = 1
                                     )
                                     Text(

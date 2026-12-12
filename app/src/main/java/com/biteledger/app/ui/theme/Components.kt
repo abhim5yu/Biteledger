@@ -34,12 +34,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -149,20 +146,10 @@ fun GearButton(onClick: () -> Unit) {
 @Composable
 fun BigAmount(amount: Int, modifier: Modifier = Modifier) {
     Text(
-        text = buildAnnotatedString {
-            withStyle(
-                SpanStyle(
-                    fontSize = 23.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            ) { append("₹") }
-            append(amountText(amount))
-        },
+        text = "₹${amountText(amount)}",
         style = TextStyle(
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-1).sp,
+            fontSize = 45.sp,
+            fontWeight = FontWeight.Normal,
             fontFeatureSettings = "tnum",
             color = MaterialTheme.colorScheme.onSurface
         ),
