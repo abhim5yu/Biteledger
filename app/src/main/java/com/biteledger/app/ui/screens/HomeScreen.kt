@@ -26,7 +26,6 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilterChip
@@ -199,7 +198,9 @@ fun HomeScreen(
             if (visibleFriends.isEmpty()) {
                 item { EmptyFriendsState(friends.isNotEmpty()) }
             } else {
-                items(visibleFriends, key = { it.friend.id }) { row ->
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        visibleFriends.forEachIndexed { index, row ->
                     val index = visibleFriends.indexOf(row)
                     val personName = displayName(row.friend.name)
                     val topRadius = if (index == 0) 16.dp else 4.dp
@@ -258,9 +259,9 @@ fun HomeScreen(
                             }
                         }
                     }
-                    Spacer(Modifier.height(2.dp))
+                        }
+                    }
                 }
-            }
 
             item {
                 CleanLedgerCard(padding = 16.dp) {
