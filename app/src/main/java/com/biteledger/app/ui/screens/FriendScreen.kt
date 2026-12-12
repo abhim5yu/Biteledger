@@ -368,7 +368,7 @@ private fun HistoryRow(
                     .background(scheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(if (food) Icons.Filled.Receipt else Icons.Filled.List, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                Icon(if (food) Icons.Filled.List else Icons.Filled.List, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
