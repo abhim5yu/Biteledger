@@ -17,8 +17,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -82,7 +82,7 @@ fun HistoryScreen(
                                     .background(scheme.surfaceVariant),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(if (food) Icons.Filled.Receipt else Icons.Filled.History, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(21.dp))
+                                Icon(if (food) Icons.Filled.List else Icons.Filled.List, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(21.dp))
                             }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
