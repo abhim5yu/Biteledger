@@ -1,23 +1,22 @@
 package com.biteledger.app.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -58,45 +57,6 @@ fun CleanLedgerCard(
 }
 
 @Composable
-fun CleanFilterPill(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val scheme = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 40.dp),
-        shape = androidx.compose.material3.ShapeDefaults.Small,
-        color = if (selected) scheme.secondaryContainer else scheme.surface,
-        border = if (selected) null else BorderStroke(1.dp, scheme.outline),
-        tonalElevation = 0.dp
-    ) {
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (selected) {
-                Icon(
-                    Icons.Rounded.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = scheme.onSecondaryContainer
-                )
-            }
-            Text(
-                label,
-                color = if (selected) scheme.onSecondaryContainer else scheme.onSurface,
-                fontSize = 14.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-            )
-        }
-    }
-}
-
-@Composable
 fun FloatingBottomNav(
     selected: String,
     onHome: () -> Unit,
@@ -114,8 +74,9 @@ fun FloatingBottomNav(
         NavigationBarItem(
             selected = active == "Home",
             onClick = onHome,
-            icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
+            icon = { Icon(if (active == "Home") Icons.Filled.Home else Icons.Outlined.Home, contentDescription = null) },
             label = { Text("Home") },
+            alwaysShowLabel = true,
             colors = NavigationBarItemDefaults.colors(
                 indicatorColor = scheme.secondaryContainer,
                 selectedIconColor = scheme.onSecondaryContainer,
@@ -127,8 +88,9 @@ fun FloatingBottomNav(
         NavigationBarItem(
             selected = active == "People",
             onClick = onPeople,
-            icon = { Icon(Icons.Rounded.Person, contentDescription = null) },
+            icon = { Icon(if (active == "People") Icons.Filled.Person else Icons.Outlined.Person, contentDescription = null) },
             label = { Text("People") },
+            alwaysShowLabel = true,
             colors = NavigationBarItemDefaults.colors(
                 indicatorColor = scheme.secondaryContainer,
                 selectedIconColor = scheme.onSecondaryContainer,
@@ -140,8 +102,9 @@ fun FloatingBottomNav(
         NavigationBarItem(
             selected = active == "Settings",
             onClick = onSettings,
-            icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
+            icon = { Icon(if (active == "Settings") Icons.Filled.Settings else Icons.Outlined.Settings, contentDescription = null) },
             label = { Text("Settings") },
+            alwaysShowLabel = true,
             colors = NavigationBarItemDefaults.colors(
                 indicatorColor = scheme.secondaryContainer,
                 selectedIconColor = scheme.onSecondaryContainer,
@@ -156,13 +119,20 @@ fun FloatingBottomNav(
 @Composable
 fun InitialsAvatar(name: String, modifier: Modifier = Modifier, size: Dp = 40.dp) {
     val scheme = MaterialTheme.colorScheme
+    val tonalColors = listOf(
+        scheme.primaryContainer to scheme.onPrimaryContainer,
+        scheme.secondaryContainer to scheme.onSecondaryContainer,
+        scheme.tertiaryContainer to scheme.onTertiaryContainer
+    )
+    val colorIndex = Math.floorMod(name.lowercase().hashCode() + name.length * 17, tonalColors.size)
+    val (container, content) = tonalColors[colorIndex]
     Box(
-        modifier.size(size).clip(CircleShape).background(scheme.secondaryContainer),
+        modifier.size(size).clip(CircleShape).background(container),
         contentAlignment = Alignment.Center
     ) {
         Text(
             initials(name).uppercase(),
-            color = scheme.onSecondaryContainer,
+            color = content,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold
         )

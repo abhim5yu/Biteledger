@@ -30,6 +30,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -116,12 +119,24 @@ fun HomeScreen(
             }
 
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    listOf("All", "Owed", "Settled").forEach { option ->
-                        com.biteledger.app.ui.components.CleanFilterPill(
-                            label = option,
+                androidx.compose.foundation.lazy.LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(listOf("All", "Owed", "Settled")) { option ->
+                        FilterChip(
                             selected = filter == option,
-                            onClick = { filter = option }
+                            onClick = { filter = option },
+                            label = { Text(option) },
+                            leadingIcon = if (filter == option) {
+                                {
+                                    Icon(
+                                        Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(FilterChipDefaults.IconSize)
+                                    )
+                                }
+                            } else null,
+                            shape = androidx.compose.material3.ShapeDefaults.Small
                         )
                     }
                 }
@@ -203,11 +218,16 @@ fun HomeScreen(
                                     )
                                 }
                                 IconButton(
-                                    onClick = { if (!row.foodToday) onQuick(row.friend.id) }
+                                    onClick = { if (!row.foodToday) onQuick(row.friend.id) },
+                                    enabled = !row.foodToday
                                 ) {
                                     Icon(
                                         if (row.foodToday) Icons.Rounded.Check else Icons.Rounded.Add,
-                                        contentDescription = if (row.foodToday) "Expense added today" else "Add expense",
+                                        contentDescription = if (row.foodToday) {
+                                            "Expense added today for $personName"
+                                        } else {
+                                            "Add expense for $personName"
+                                        },
                                         tint = if (row.foodToday) positive else MaterialTheme.colorScheme.primary
                                     )
                                 }
@@ -237,9 +257,16 @@ fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.weight(1f))
-                        Row(Modifier.clip(CircleShape).clickable { onHistory() }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("See all", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                        TextButton(
+                            onClick = onHistory,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                        ) {
+                            Text("See all")
+                            Icon(
+                                Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                     Spacer(Modifier.height(12.dp))
@@ -285,9 +312,9 @@ fun HomeScreen(
                                 )
                             }
                             if (index != recentEntries.lastIndex) {
-                                Box(
-                                    Modifier.fillMaxWidth().height(1.dp)
-                                        .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(start = 56.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant
                                 )
                             }
                         }
