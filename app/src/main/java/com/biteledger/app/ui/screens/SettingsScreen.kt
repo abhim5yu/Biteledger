@@ -139,7 +139,7 @@ fun SettingsScreen(
                         onClick = { onTheme(mode) },
                         modifier = Modifier.weight(1f).height(50.dp),
                         shape = RoundedCornerShape(50),
-                        color = if (selected) MaterialTheme.colorScheme.primary
+                        color = if (selected) MaterialTheme.colorScheme.secondaryContainer
                         else MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         androidx.compose.foundation.layout.Box(
@@ -147,7 +147,7 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 mode.replaceFirstChar { it.uppercase() },
-                                color = if (selected) MaterialTheme.colorScheme.onPrimary
+                                color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
                                 else MaterialTheme.colorScheme.onSurface,
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                                 fontSize = 14.sp
