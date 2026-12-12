@@ -201,7 +201,6 @@ fun HomeScreen(
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         visibleFriends.forEachIndexed { index, row ->
-                    val index = visibleFriends.indexOf(row)
                     val personName = displayName(row.friend.name)
                     val topRadius = if (index == 0) 16.dp else 4.dp
                     val bottomRadius = if (index == visibleFriends.lastIndex) 16.dp else 4.dp
