@@ -63,13 +63,12 @@ import com.biteledger.app.ui.statusText
 import com.biteledger.app.ui.components.InitialsAvatar
 import com.biteledger.app.ui.components.CleanLedgerCard
 import com.biteledger.app.ui.theme.biteFieldColors
+import com.biteledger.app.ui.theme.positiveColor
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
 
-private val Green = Color(0xFF737373)
-private val Rose = Color(0xFF737373)
 
 @Composable
 fun FriendScreen(
@@ -143,7 +142,7 @@ fun FriendScreen(
                         Text(name, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
                         Spacer(Modifier.height(5.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(if (row.owed == 0) Icons.Filled.Check else Icons.Filled.Warning, contentDescription = null, tint = if (row.owed == 0) Green else Rose, modifier = Modifier.size(17.dp))
+                            Icon(if (row.owed == 0) Icons.Filled.Check else Icons.Filled.Warning, contentDescription = null, tint = if (row.owed == 0) positiveColor() else scheme.error, modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(7.dp))
                             Text(if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                         }
@@ -326,7 +325,7 @@ fun FriendScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Filled.Delete, contentDescription = null, tint = Rose, modifier = Modifier.size(17.dp))
-                    Text("Remove friend", color = Rose, fontWeight = FontWeight.SemiBold)
+                    Text("Remove friend", color = scheme.error, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -343,7 +342,7 @@ fun FriendScreen(
                     vm.removeFriend(friendId)
                     confirmRemove = false
                     onRemoved()
-                }) { Text("Remove", color = Rose) }
+                }) { Text("Remove", color = scheme.error) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmRemove = false }) { Text("Cancel") }
