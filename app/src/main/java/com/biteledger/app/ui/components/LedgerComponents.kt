@@ -26,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -78,7 +79,7 @@ fun FloatingBottomNav(
             label = { Text("Home") },
             alwaysShowLabel = true,
             colors = NavigationBarItemDefaults.colors(
-                indicatorColor = scheme.secondaryContainer,
+                indicatorColor = if (active == "Home") scheme.secondaryContainer else Color.Transparent,
                 selectedIconColor = scheme.onSecondaryContainer,
                 unselectedIconColor = scheme.onSurfaceVariant,
                 selectedTextColor = scheme.onSurface,
@@ -92,7 +93,7 @@ fun FloatingBottomNav(
             label = { Text("People") },
             alwaysShowLabel = true,
             colors = NavigationBarItemDefaults.colors(
-                indicatorColor = scheme.secondaryContainer,
+                indicatorColor = if (active == "People") scheme.secondaryContainer else Color.Transparent,
                 selectedIconColor = scheme.onSecondaryContainer,
                 unselectedIconColor = scheme.onSurfaceVariant,
                 selectedTextColor = scheme.onSurface,
@@ -106,7 +107,7 @@ fun FloatingBottomNav(
             label = { Text("Settings") },
             alwaysShowLabel = true,
             colors = NavigationBarItemDefaults.colors(
-                indicatorColor = scheme.secondaryContainer,
+                indicatorColor = if (active == "Settings") scheme.secondaryContainer else Color.Transparent,
                 selectedIconColor = scheme.onSecondaryContainer,
                 unselectedIconColor = scheme.onSurfaceVariant,
                 selectedTextColor = scheme.onSurface,
