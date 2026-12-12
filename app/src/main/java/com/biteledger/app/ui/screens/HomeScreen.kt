@@ -23,8 +23,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Fastfood
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -198,7 +198,7 @@ fun HomeScreen(
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.AccountBalanceWallet, contentDescription = null, tint = muted, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Filled.Info, contentDescription = null, tint = muted, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(7.dp))
                                     Text(
                                         if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed),
@@ -269,7 +269,7 @@ fun HomeScreen(
                                         .background(MaterialTheme.colorScheme.surfaceVariant),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Filled.Fastfood, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Filled.ShoppingCart, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
                                 }
                                 Spacer(Modifier.width(11.dp))
                                 Column(Modifier.weight(1f)) {
