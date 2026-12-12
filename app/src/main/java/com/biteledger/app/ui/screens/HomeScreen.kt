@@ -185,10 +185,7 @@ fun HomeScreen(
                         onClick = { onOpen(row.friend.id) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
-                        color = personBarColor(
-                            row.friend.id,
-                            MaterialTheme.colorScheme.background.luminance() < 0.5f
-                        ),
+                        color = MaterialTheme.colorScheme.surface,
                         tonalElevation = 0.dp,
                         shadowElevation = 0.dp
                     ) {
@@ -358,19 +355,6 @@ fun HomeScreen(
     }
 }
 
-
-private fun personBarColor(id: Long, dark: Boolean): Color {
-    val colors = if (dark) listOf(
-        Color(0xFF382626), Color(0xFF392F22), Color(0xFF30351F),
-        Color(0xFF203530), Color(0xFF24303D), Color(0xFF32283B),
-        Color(0xFF3A2933)
-    ) else listOf(
-        Color(0xFFF2E4E4), Color(0xFFF2EADB), Color(0xFFECEEDF),
-        Color(0xFFDDECE8), Color(0xFFE1EAF3), Color(0xFFECE3F1),
-        Color(0xFFF1E2E9)
-    )
-    return colors[Math.floorMod(id, colors.size.toLong()).toInt()]
-}
 
 @Composable
 private fun EmptyFriendsState(hasFriends: Boolean) {
