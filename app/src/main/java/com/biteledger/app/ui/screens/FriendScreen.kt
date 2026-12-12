@@ -24,8 +24,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
@@ -210,7 +210,7 @@ fun FriendScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Filled.Receipt, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.List, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         Text("Received", color = scheme.onSurface, fontWeight = FontWeight.SemiBold)
                     }
                 }
@@ -369,7 +369,7 @@ private fun HistoryRow(
                     .background(scheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(if (food) Icons.Filled.Receipt else Icons.Filled.History, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                Icon(if (food) Icons.Filled.Receipt else Icons.Filled.List, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
