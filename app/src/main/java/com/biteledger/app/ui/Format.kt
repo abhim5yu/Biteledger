@@ -2,6 +2,7 @@ package com.biteledger.app.ui
 
 import java.text.NumberFormat
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -13,10 +14,19 @@ fun dateText(ts: Long): String =
     Instant.ofEpochMilli(ts).atZone(ZoneId.systemDefault()).toLocalDate()
         .format(DateTimeFormatter.ofPattern("d MMM yyyy"))
 
+fun relativeDateText(ts: Long): String {
+    val date = Instant.ofEpochMilli(ts).atZone(ZoneId.systemDefault()).toLocalDate()
+    return when (date) {
+        LocalDate.now() -> "Today"
+        LocalDate.now().minusDays(1) -> "Yesterday"
+        else -> date.format(DateTimeFormatter.ofPattern("d MMM yyyy"))
+    }
+}
+
 fun statusText(owed: Int): String = when {
-    owed > 0 -> "Owes you ${money(owed)}"
+    owed > 0 -> "Owes ${money(owed)}"
     owed < 0 -> "Advance ${money(-owed)}"
-    else -> "Settled"
+    else -> "All settled"
 }
 
 /** "adharsh kumar" -> "Adharsh Kumar" */
