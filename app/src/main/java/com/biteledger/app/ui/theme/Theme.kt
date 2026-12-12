@@ -24,6 +24,7 @@ val Obsidian = DarkCanvas
 val Muted = MutedInk
 val LocalDark = staticCompositionLocalOf { false }
 
+// Fallback palette for devices without Android 12+ wallpaper-based dynamic color.
 private val DarkColors = darkColorScheme(
     primary = Color(0xFFB5D8BC), onPrimary = Color(0xFF173522),
     primaryContainer = Color(0xFF294B35), onPrimaryContainer = Color(0xFFD2EBD5),
@@ -84,10 +85,14 @@ private val BiteTypography = Typography(
 @Composable
 fun BiteTheme(
     dark: Boolean,
-    dynamicColor: Boolean = false,
+    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
+    // 60/30/10 color balance: neutral surface roles dominate, tonal containers
+    // group related content, and primary/tertiary roles provide restrained accents.
+    // Android 12+ derives these roles from the user's wallpaper; older versions
+    // retain BiteLedger's sage fallback palette.
     val colors = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
