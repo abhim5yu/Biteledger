@@ -16,14 +16,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Fastfood
 import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -40,21 +41,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.biteledger.app.data.EntryEntity
 import com.biteledger.app.data.TYPE_FOOD
 import com.biteledger.app.ui.FriendRow
-import com.biteledger.app.ui.dateText
+import com.biteledger.app.ui.relativeDateText
 import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.money
 import com.biteledger.app.ui.statusText
 import com.biteledger.app.ui.components.InitialsAvatar
 import com.biteledger.app.ui.theme.BigAmount
-import com.biteledger.app.ui.theme.destructiveColor
 import com.biteledger.app.ui.theme.positiveColor
 import com.biteledger.app.ui.components.CleanLedgerCard
 
@@ -82,13 +80,12 @@ fun HomeScreen(
     val recentEntries = entries.sortedByDescending { it.timestamp }.take(3)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val positive = positiveColor()
-    val negative = destructiveColor()
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
             contentPadding = PaddingValues(top = 20.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -106,7 +103,7 @@ fun HomeScreen(
                             
                         }
                         Text(
-                            "Your shared food expenses",
+                            "Shared meal & food splits",
                             fontSize = 13.sp,
                             color = muted
                         )
@@ -117,7 +114,7 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.primary
                     ) {
                         Text(
-                            "+ Add Person",
+                            "+ Add person",
                             modifier = Modifier.padding(horizontal = 15.dp, vertical = 12.dp),
                             color = MaterialTheme.colorScheme.onPrimary,
                             fontSize = 13.sp,
@@ -151,13 +148,6 @@ fun HomeScreen(
                             )
                             BigAmount(total)
                         }
-                        Box(
-                            Modifier.width(1.dp).height(74.dp)
-                                .background(MaterialTheme.colorScheme.outline)
-                        )
-                        Spacer(Modifier.width(22.dp))
-                        Text("▤", fontSize = 38.sp, color = muted)
-                        Text("✓", fontSize = 21.sp, color = positive)
                     }
                 }
             }
@@ -169,13 +159,13 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        "Your people",
+                        "People",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        "${visibleFriends.size} people",
+                        "${visibleFriends.size} total",
                         fontSize = 13.sp,
                         color = muted
                     )
@@ -208,7 +198,7 @@ fun HomeScreen(
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(if (row.owed > 0) Icons.Filled.Warning else Icons.Filled.Check, contentDescription = null, tint = if (row.owed > 0) negative else positive, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Filled.AccountBalanceWallet, contentDescription = null, tint = muted, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(7.dp))
                                     Text(
                                         if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed),
@@ -217,25 +207,24 @@ fun HomeScreen(
                                     )
                                 }
                             }
-                            if (row.foodToday) {
-                                Text(
-                                    "✓ Added today",
-                                    color = positive,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            } else {
-                                Surface(
-                                    onClick = { onQuick(row.friend.id) },
-                                    shape = RoundedCornerShape(50),
-                                    color = MaterialTheme.colorScheme.primary
+                            Surface(
+                                onClick = { if (!row.foodToday) onQuick(row.friend.id) },
+                                enabled = !row.foodToday,
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                color = if (row.foodToday) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
+                            ) {
+                                Row(
+                                    Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        "+ ₹25",
-                                        modifier = Modifier.padding(horizontal = 19.dp, vertical = 13.dp),
-                                        color = MaterialTheme.colorScheme.onPrimary,
-                                        fontWeight = FontWeight.Bold
-                                    )
+                                    if (row.foodToday) {
+                                        Icon(Icons.Filled.Check, contentDescription = null, tint = positive, modifier = Modifier.size(15.dp))
+                                        Spacer(Modifier.width(5.dp))
+                                        Text("Added", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    } else {
+                                        Text("Add expense", color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    }
                                 }
                             }
                         }
@@ -250,10 +239,8 @@ fun HomeScreen(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Filled.List, contentDescription = null, tint = muted, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.width(10.dp))
                         Text(
-                            "Recent Activity",
+                            "Recent activity",
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -282,19 +269,19 @@ fun HomeScreen(
                                         .background(MaterialTheme.colorScheme.surfaceVariant),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Filled.List, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Filled.Fastfood, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
                                 }
                                 Spacer(Modifier.width(11.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        entry.note.ifBlank { if (entry.type == TYPE_FOOD) "Food entry" else "Payment received" },
+                                        entry.note.takeIf { it.isNotBlank() && it != "Food" } ?: if (entry.type == TYPE_FOOD) "Lunch split" else "Payment received",
                                         color = MaterialTheme.colorScheme.onSurface,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1
                                     )
                                     Text(
-                                        "${friendNames[entry.friendId] ?: "Friend"} · ${dateText(entry.timestamp)}",
+                                        "${friendNames[entry.friendId] ?: "Friend"} · ${relativeDateText(entry.timestamp)}",
                                         color = muted,
                                         fontSize = 12.sp
                                     )
@@ -309,7 +296,7 @@ fun HomeScreen(
                             if (index != recentEntries.lastIndex) {
                                 Box(
                                     Modifier.fillMaxWidth().height(1.dp)
-                                        .background(MaterialTheme.colorScheme.outline)
+                                        .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
                                 )
                             }
                         }
