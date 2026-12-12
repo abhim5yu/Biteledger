@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
                 "light" -> false
                 else -> isSystemInDarkTheme()
             }
-            BiteTheme(dark) {
+            BiteTheme(dark = dark, dynamicColor = true) {
                 BiteScreen(vm, theme) { choice ->
                     theme = choice
                     prefs.edit().putString("theme", choice).apply()
