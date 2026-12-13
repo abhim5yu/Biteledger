@@ -3,8 +3,11 @@ package com.biteledger.app.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -59,8 +62,14 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
         }
     }
 
+    // Home and Person details apply the status-bar inset themselves. The other tabs get it here.
+    val showingFriend = selected != null && current != null
+    val screenOwnsTopInset = showingFriend || (tab != "Settings" && tab != "People" && tab != "History")
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        // Insets are applied per screen; otherwise the status bar padding is applied twice.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (selected == null) {
                 AppBottomNavigation(
@@ -72,7 +81,12 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
             }
         }
     ) { innerPadding ->
-        Box(Modifier.fillMaxSize().padding(innerPadding)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .then(if (screenOwnsTopInset) Modifier else Modifier.statusBarsPadding())
+        ) {
             when {
                 selected != null && current != null -> FriendScreen(
                     row = current,
@@ -113,7 +127,10 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
             }
             SnackbarHost(
                 hostState = snackbar,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp)
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .then(if (selected != null) Modifier.navigationBarsPadding() else Modifier)
+                    .padding(16.dp)
             )
         }
     }

@@ -24,43 +24,43 @@ val Obsidian = DarkCanvas
 val Muted = MutedInk
 val LocalDark = staticCompositionLocalOf { false }
 
-// Dark scheme from the design spec (background #111411, containers #1D201D).
+// Monochrome dark: charcoal canvas, white primary.
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF81C995), onPrimary = Color(0xFF003914),
-    primaryContainer = Color(0xFF2B3D2F), onPrimaryContainer = Color(0xFFD3E8D4),
-    secondary = Color(0xFFC1CDBF), onSecondary = Color(0xFF29352B),
-    secondaryContainer = Color(0xFF2B3D2F), onSecondaryContainer = Color(0xFFD3E8D4),
-    tertiary = Color(0xFFE2C6A5), onTertiary = Color(0xFF3E2D18),
-    tertiaryContainer = Color(0xFF59452D), onTertiaryContainer = Color(0xFFFBE0BD),
+    primary = Color(0xFFFFFFFF), onPrimary = Color(0xFF121212),
+    primaryContainer = Color(0xFF2C2C2C), onPrimaryContainer = Color(0xFFF5F5F5),
+    secondary = Color(0xFFC6C6C6), onSecondary = Color(0xFF121212),
+    secondaryContainer = Color(0xFF3A3A3A), onSecondaryContainer = Color(0xFFF5F5F5),
+    tertiary = Color(0xFFB0B0B0), onTertiary = Color(0xFF121212),
+    tertiaryContainer = Color(0xFF303030), onTertiaryContainer = Color(0xFFF5F5F5),
     background = DarkCanvas, onBackground = DarkInk, surface = DarkPaper,
     onSurface = DarkInk, surfaceTint = Color.Transparent,
     surfaceVariant = DarkSoftFill, onSurfaceVariant = DarkMutedInk,
-    surfaceContainerLowest = Color(0xFF0C0F0C),
-    surfaceContainerLow = Color(0xFF191C19),
-    surfaceContainer = Color(0xFF1D201D),
-    surfaceContainerHigh = Color(0xFF272B27),
-    surfaceContainerHighest = Color(0xFF323632),
-    outline = DarkOutline, outlineVariant = Color(0xFF424942),
+    surfaceContainerLowest = Color(0xFF0A0A0A),
+    surfaceContainerLow = Color(0xFF181818),
+    surfaceContainer = Color(0xFF212121),
+    surfaceContainerHigh = Color(0xFF2C2C2C),
+    surfaceContainerHighest = Color(0xFF363636),
+    outline = DarkOutline, outlineVariant = Color(0xFF3A3A3A),
     error = DestructiveDark
 )
 
-// Light scheme from the design spec (background #F8FAF6, containers #EFF2EC).
+// Monochrome light: soft grey canvas, near-black primary.
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF146C2E), onPrimary = Color.White,
-    primaryContainer = Color(0xFFD3E8D4), onPrimaryContainer = Color(0xFF101F14),
-    secondary = Color(0xFF526B58), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFD3E8D4), onSecondaryContainer = Color(0xFF101F14),
-    tertiary = Color(0xFF765A39), onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFF3E0C7), onTertiaryContainer = Color(0xFF2B1B07),
+    primary = Color(0xFF121212), onPrimary = Color.White,
+    primaryContainer = Color(0xFFD9D9D9), onPrimaryContainer = Color(0xFF121212),
+    secondary = Color(0xFF5F5F5F), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFC9C9C9), onSecondaryContainer = Color(0xFF121212),
+    tertiary = Color(0xFF6E6E6E), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFE0E0E0), onTertiaryContainer = Color(0xFF121212),
     background = CanvasColor, onBackground = Ink, surface = Paper,
     onSurface = Ink, surfaceTint = Color.Transparent,
     surfaceVariant = SoftFill, onSurfaceVariant = MutedInk,
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF3F6F0),
-    surfaceContainer = Color(0xFFEFF2EC),
-    surfaceContainerHigh = Color(0xFFE9ECE5),
-    surfaceContainerHighest = Color(0xFFE0E4DD),
-    outline = LightOutline, outlineVariant = Color(0xFFC2C8C0),
+    surfaceContainerLow = Color(0xFFEEEEEE),
+    surfaceContainer = Color(0xFFE6E6E6),
+    surfaceContainerHigh = Color(0xFFD9D9D9),
+    surfaceContainerHighest = Color(0xFFCFCFCF),
+    outline = LightOutline, outlineVariant = Color(0xFFC9C9C9),
     error = Destructive
 )
 
@@ -83,7 +83,7 @@ private val BiteTypography = Typography(
     labelLarge = TextStyle(fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp)
 )
 
-/** Stock Material 3 type scale (full sizes, line heights, tracking) used by the Home screen. */
+/** Stock Material 3 type scale (full sizes, line heights, tracking). */
 val M3Type = Typography()
 
 @Composable
@@ -93,7 +93,7 @@ fun BiteTheme(
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    // The spec palette is fixed. Wallpaper-based dynamic color is opt-in only.
+    // The monochrome palette is fixed. Wallpaper-based dynamic color is opt-in only.
     val colors = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
