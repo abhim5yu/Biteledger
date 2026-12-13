@@ -3,7 +3,7 @@ name: Build BiteLedger preview APK
 on:
   push:
     branches:
-      - redesign/material3-expressive
+      - ui-ux-polish
   workflow_dispatch:
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: biteledger-expressive-debug-apk
+          name: biteledger-ui-ux-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
