@@ -96,7 +96,7 @@ import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Monochrome palette for Person details. Dark values come from the design spec. */
+/** Monochrome palette for Person details. Matches the app-wide scheme in Theme.kt. */
 private data class PersonColors(
     val background: Color,
     val containerLow: Color,
@@ -127,7 +127,6 @@ private val DarkPerson = PersonColors(
     monthLabel = Color(0xFFE0E0E0)
 )
 
-// Light-theme counterpart so the screen stays readable when the app is in light mode.
 private val LightPerson = PersonColors(
     background = Color(0xFFF5F5F5),
     containerLow = Color(0xFFEEEEEE),
@@ -260,48 +259,49 @@ fun FriendScreen(
             }
         }
 
+        // Contact header. Pinned under the top bar so the list can never slice through the avatar.
+        Column(
+            Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                Modifier.size(84.dp).clip(CookieShape(8)).background(pc.containerHigh),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    initials(name),
+                    style = M3Type.headlineSmall.copy(fontSize = 24.sp, fontWeight = FontWeight.SemiBold),
+                    color = pc.primary
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(
+                name,
+                style = M3Type.headlineMedium.copy(fontSize = 28.sp, fontWeight = FontWeight.Bold),
+                color = pc.primary
+            )
+            Spacer(Modifier.height(8.dp))
+            Box(
+                Modifier.clip(CircleShape).background(pc.container)
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    when {
+                        row.owed == 0 -> "✓ ${statusText(row.owed)}"
+                        row.owed < 0 -> "${statusText(row.owed)} · ${row.advanceDays} days remaining"
+                        else -> statusText(row.owed)
+                    },
+                    style = M3Type.labelMedium.copy(fontSize = 12.sp, fontWeight = FontWeight.Medium),
+                    color = pc.badgeText
+                )
+            }
+        }
+
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth().navigationBarsPadding(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Contact header
-            item {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        Modifier.size(84.dp).clip(CookieShape(8)).background(pc.containerHigh),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            initials(name),
-                            style = M3Type.headlineSmall.copy(fontSize = 24.sp, fontWeight = FontWeight.SemiBold),
-                            color = pc.primary
-                        )
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        name,
-                        style = M3Type.headlineMedium.copy(fontSize = 28.sp, fontWeight = FontWeight.Bold),
-                        color = pc.primary
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Box(
-                        Modifier.clip(CircleShape).background(pc.container)
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            when {
-                                row.owed == 0 -> "✓ ${statusText(row.owed)}"
-                                row.owed < 0 -> "${statusText(row.owed)} · ${row.advanceDays} days remaining"
-                                else -> statusText(row.owed)
-                            },
-                            style = M3Type.labelMedium.copy(fontSize = 12.sp, fontWeight = FontWeight.Medium),
-                            color = pc.badgeText
-                        )
-                    }
-                }
-            }
-
             // Balance card
             item {
                 Row(
@@ -603,7 +603,7 @@ private fun CircleIconButton(
 }
 
 /**
- * One calendar day. Consecutive food days form a range: white stadium end caps joined by a
+ * One calendar day. Consecutive food days form a range: stadium end caps joined by a
  * continuous bridge track. Today gets a 1.5dp outline ring; days with a received payment get a dot.
  */
 @Composable
