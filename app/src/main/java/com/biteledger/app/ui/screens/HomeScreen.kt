@@ -1,41 +1,49 @@
 package com.biteledger.app.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -51,14 +60,24 @@ import androidx.compose.ui.unit.sp
 import com.biteledger.app.data.EntryEntity
 import com.biteledger.app.data.TYPE_FOOD
 import com.biteledger.app.ui.FriendRow
-import com.biteledger.app.ui.relativeDateText
+import com.biteledger.app.ui.components.InitialsAvatar
 import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.money
+import com.biteledger.app.ui.relativeDateText
 import com.biteledger.app.ui.statusText
-import com.biteledger.app.ui.components.InitialsAvatar
-import com.biteledger.app.ui.theme.positiveColor
-import com.biteledger.app.ui.components.CleanLedgerCard
+import com.biteledger.app.ui.theme.M3Type
+import com.biteledger.app.ui.theme.biteColors
 
+/** Material 3 Expressive segmented stack: 20dp outer corners, 4dp inner corners. */
+private fun segmentShape(index: Int, count: Int): RoundedCornerShape {
+    val outer = 20.dp
+    val inner = 4.dp
+    val top = if (index == 0) outer else inner
+    val bottom = if (index == count - 1) outer else inner
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     friends: List<FriendRow>,
@@ -80,207 +99,229 @@ fun HomeScreen(
         else -> friends
     }
     val friendNames = friends.associate { it.friend.id to displayName(it.friend.name) }
-    val recentEntries = entries.sortedByDescending { it.timestamp }.take(3)
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val positive = positiveColor()
+    val recentEntries = entries.sortedByDescending { it.timestamp }.take(2)
+    val scheme = MaterialTheme.colorScheme
+    val semantic = biteColors()
+    val muted = scheme.onSurfaceVariant
 
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(top = 24.dp, bottom = 112.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+        Column(Modifier.fillMaxSize()) {
+            TopAppBar(
+                modifier = Modifier.statusBarsPadding(),
+                windowInsets = WindowInsets(0, 0, 0, 0),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = scheme.background,
+                    scrolledContainerColor = scheme.background,
+                    titleContentColor = scheme.onBackground
+                ),
+                title = {
                     Text(
                         "BiteLedger",
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = (-0.8).sp
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground
+                        style = M3Type.headlineMedium.copy(fontWeight = FontWeight.Medium)
                     )
-                    Spacer(Modifier.weight(1f))
-                    FilledTonalButton(
-                        onClick = { showAddFriend = true },
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
-                    ) {
-                        Text("Add person")
-                    }
-                }
-            }
-
-            item {
-                androidx.compose.foundation.lazy.LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(listOf("All", "Owed", "Settled")) { option ->
-                        FilterChip(
-                            selected = filter == option,
-                            onClick = { filter = option },
-                            label = { Text(option) },
-                            leadingIcon = if (filter == option) {
-                                {
-                                    Icon(
-                                        Icons.Rounded.Check,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(FilterChipDefaults.IconSize)
-                                    )
-                                }
-                            } else null,
-                            shape = RoundedCornerShape(50)
+                },
+                actions = {
+                    IconButton(
+                        onClick = { /* Search is not implemented yet. */ },
+                        modifier = Modifier.size(40.dp),
+                        colors = IconButtonDefaults.iconButtonColors(
+                            containerColor = semantic.buttonTonalContainer,
+                            contentColor = semantic.buttonTonalContent
                         )
+                    ) {
+                        Icon(Icons.Rounded.Search, contentDescription = "Search")
+                    }
+                    Spacer(Modifier.width(8.dp))
+                }
+            )
+
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Filter chips
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("All", "Owed", "Settled").forEach { option ->
+                            FilterChip(
+                                selected = filter == option,
+                                onClick = { filter = option },
+                                label = { Text(option) },
+                                leadingIcon = if (filter == option) {
+                                    {
+                                        Icon(
+                                            Icons.Rounded.Check,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(FilterChipDefaults.IconSize)
+                                        )
+                                    }
+                                } else null,
+                                shape = RoundedCornerShape(8.dp),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = semantic.chipSelectedContainer,
+                                    selectedLabelColor = semantic.chipSelectedContent,
+                                    selectedLeadingIconColor = semantic.chipSelectedContent
+                                )
+                            )
+                        }
                     }
                 }
-            }
 
-            item {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    tonalElevation = 0.dp
-                ) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(20.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                // Hero summary card
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(24.dp),
+                        color = semantic.heroContainer,
+                        tonalElevation = 0.dp,
+                        shadowElevation = 0.dp
                     ) {
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.fillMaxWidth().padding(20.dp)) {
                             Text(
                                 "Total owed to you",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                style = M3Type.labelLarge,
+                                color = muted
                             )
                             Text(
                                 "₹${com.biteledger.app.ui.amountText(total)}",
-                                style = MaterialTheme.typography.displayMedium.copy(
+                                style = M3Type.displayLarge.copy(
+                                    fontSize = 52.sp,
+                                    lineHeight = 60.sp,
                                     fontWeight = FontWeight.Bold,
-                                    letterSpacing = (-1.4).sp,
                                     fontFeatureSettings = "tnum"
                                 ),
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                color = semantic.owedAccent
                             )
-                        }
-                        FilledTonalButton(
-                            onClick = onHistory,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                        ) {
-                            Text("View activity")
-                        }
-                    }
-                }
-            }
-
-            item {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        "People",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        "${visibleFriends.size} total",
-                        fontSize = 13.sp,
-                        color = muted
-                    )
-                }
-            }
-
-            if (visibleFriends.isEmpty()) {
-                item { EmptyFriendsState(friends.isNotEmpty()) }
-            } else {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        visibleFriends.forEachIndexed { index, row ->
-                    val personName = displayName(row.friend.name)
-                    val topRadius = 20.dp
-                    val bottomRadius = 20.dp
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(
-                            topStart = topRadius,
-                            topEnd = topRadius,
-                            bottomEnd = bottomRadius,
-                            bottomStart = bottomRadius
-                        ),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        tonalElevation = 0.dp,
-                        onClick = { onOpen(row.friend.id) }
-                    ) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            InitialsAvatar(personName, size = 40.dp)
-                            Spacer(Modifier.width(13.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    personName,
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed),
-                                    fontSize = 13.sp,
-                                    color = if (row.owed > 0) MaterialTheme.colorScheme.primary else muted
-                                )
-                            }
-                            if (row.owed > 0 && !row.foodToday) {
-                                IconButton(onClick = { onQuick(row.friend.id) }) {
-                                    Icon(
-                                        Icons.Rounded.Add,
-                                        contentDescription = "Add expense for $personName",
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            } else {
+                            TextButton(
+                                onClick = onHistory,
+                                contentPadding = PaddingValues(0.dp),
+                                colors = ButtonDefaults.textButtonColors(contentColor = semantic.heroOnContainer)
+                            ) {
+                                Text("View activity", style = M3Type.labelLarge)
                                 Icon(
-                                    Icons.Rounded.Check,
-                                    contentDescription = if (row.owed > 0) {
-                                        "Expense added today for $personName"
-                                    } else {
-                                        "No outstanding balance for $personName"
-                                    },
-                                    tint = positive,
-                                    modifier = Modifier.padding(12.dp).size(24.dp)
+                                    Icons.Rounded.ChevronRight,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
                         }
                     }
-                        }
-                    }
                 }
-            }
 
-            item {
-                CleanLedgerCard(padding = 16.dp) {
+                // People header
+                item {
                     Row(
                         Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            "People",
+                            style = M3Type.titleMedium.copy(fontWeight = FontWeight.Medium),
+                            color = scheme.onSurface
+                        )
+                        Text(
+                            "${visibleFriends.size} total",
+                            style = M3Type.labelMedium,
+                            color = muted
+                        )
+                    }
+                }
+
+                if (visibleFriends.isEmpty()) {
+                    item { EmptyFriendsState(friends.isNotEmpty()) }
+                } else {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            visibleFriends.forEachIndexed { index, row ->
+                                val personName = displayName(row.friend.name)
+                                val owing = row.owed > 0
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = segmentShape(index, visibleFriends.size),
+                                    color = scheme.surfaceContainer,
+                                    tonalElevation = 0.dp,
+                                    shadowElevation = 0.dp,
+                                    onClick = { onOpen(row.friend.id) }
+                                ) {
+                                    Row(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 68.dp)
+                                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        InitialsAvatar(
+                                            personName,
+                                            size = 40.dp,
+                                            containerColor = semantic.avatarContainer,
+                                            contentColor = semantic.avatarText
+                                        )
+                                        Spacer(Modifier.width(12.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                personName,
+                                                style = M3Type.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                                color = scheme.onSurface,
+                                                maxLines = 1
+                                            )
+                                            Text(
+                                                if (row.owed < 0) {
+                                                    "${statusText(row.owed)} · ${row.advanceDays} days remaining"
+                                                } else {
+                                                    statusText(row.owed)
+                                                },
+                                                style = M3Type.bodyMedium.copy(
+                                                    fontWeight = if (owing) FontWeight.SemiBold else FontWeight.Normal
+                                                ),
+                                                color = if (owing) semantic.owedAccent else muted
+                                            )
+                                        }
+                                        Spacer(Modifier.width(12.dp))
+                                        FilledTonalButton(
+                                            onClick = { onQuick(row.friend.id) },
+                                            modifier = Modifier.height(32.dp),
+                                            shape = CircleShape,
+                                            contentPadding = PaddingValues(horizontal = 12.dp),
+                                            colors = ButtonDefaults.filledTonalButtonColors(
+                                                containerColor = semantic.buttonTonalContainer,
+                                                contentColor = semantic.buttonTonalContent
+                                            )
+                                        ) {
+                                            Icon(
+                                                Icons.Rounded.Add,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("Add", style = M3Type.labelLarge)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Recent activity header
+                item {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
                             "Recent activity",
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = M3Type.titleMedium.copy(fontWeight = FontWeight.Medium),
+                            color = scheme.onSurface
                         )
-                        Spacer(Modifier.weight(1f))
                         TextButton(
                             onClick = onHistory,
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                            colors = ButtonDefaults.textButtonColors(contentColor = semantic.owedAccent)
                         ) {
-                            Text("See all")
+                            Text("See all", style = M3Type.labelLarge)
                             Icon(
                                 Icons.Rounded.ChevronRight,
                                 contentDescription = null,
@@ -288,62 +329,103 @@ fun HomeScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
-                    if (recentEntries.isEmpty()) {
+                }
+
+                // Recent activity list (2 items on Home)
+                if (recentEntries.isEmpty()) {
+                    item {
                         Text(
                             "No recent activity yet",
-                            color = muted,
-                            fontSize = 13.sp
+                            style = M3Type.bodyMedium,
+                            color = muted
                         )
-                    } else {
-                        recentEntries.forEachIndexed { index, entry ->
-                            Row(
-                                Modifier.fillMaxWidth().padding(vertical = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    Modifier.size(40.dp).clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.secondaryContainer),
-                                    contentAlignment = Alignment.Center
+                    }
+                } else {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            recentEntries.forEachIndexed { index, entry ->
+                                val isExpense = entry.type == TYPE_FOOD
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = segmentShape(index, recentEntries.size),
+                                    color = scheme.surfaceContainer,
+                                    tonalElevation = 0.dp,
+                                    shadowElevation = 0.dp
                                 ) {
-                                    Icon(Icons.Rounded.Restaurant, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
+                                    Row(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 68.dp)
+                                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Box(
+                                            Modifier
+                                                .size(40.dp)
+                                                .clip(CircleShape)
+                                                .background(
+                                                    if (isExpense) semantic.avatarContainer
+                                                    else semantic.chipSelectedContainer
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                if (isExpense) Icons.Rounded.Restaurant else Icons.Rounded.ArrowDownward,
+                                                contentDescription = if (isExpense) "Expense" else "Payment received",
+                                                tint = if (isExpense) semantic.avatarText else semantic.owedAccent,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+                                        Spacer(Modifier.width(12.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                entry.note.takeIf { it.isNotBlank() && it != "Food" }
+                                                    ?: if (isExpense) "Lunch split" else "Payment received",
+                                                style = M3Type.titleMedium,
+                                                color = scheme.onSurface,
+                                                maxLines = 1
+                                            )
+                                            Text(
+                                                "${friendNames[entry.friendId] ?: "Friend"} · ${relativeDateText(entry.timestamp)}",
+                                                style = M3Type.bodySmall,
+                                                color = muted
+                                            )
+                                        }
+                                        Spacer(Modifier.width(12.dp))
+                                        Text(
+                                            money(entry.amount),
+                                            style = M3Type.titleMedium.copy(
+                                                fontWeight = FontWeight.SemiBold,
+                                                fontFeatureSettings = "tnum"
+                                            ),
+                                            color = scheme.onSurface
+                                        )
+                                    }
                                 }
-                                Spacer(Modifier.width(11.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        entry.note.takeIf { it.isNotBlank() && it != "Food" } ?: if (entry.type == TYPE_FOOD) "Lunch split" else "Payment received",
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1
-                                    )
-                                    Text(
-                                        "${friendNames[entry.friendId] ?: "Friend"} · ${relativeDateText(entry.timestamp)}",
-                                        color = muted,
-                                        fontSize = 12.sp
-                                    )
-                                }
-                                Text(
-                                    money(entry.amount),
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp
-                                )
-                            }
-                            if (index != recentEntries.lastIndex) {
-                                Spacer(Modifier.height(3.dp))
                             }
                         }
                     }
                 }
             }
         }
+
+        // Primary action, anchored above the NavigationBar (Scaffold already reserves its height).
+        ExtendedFloatingActionButton(
+            onClick = { showAddFriend = true },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
+            containerColor = semantic.chipSelectedContainer,
+            contentColor = semantic.chipSelectedContent,
+            elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
+            icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+            text = { Text("Add person") }
+        )
     }
 
     if (showAddFriend) {
         AlertDialog(
             onDismissRequest = { showAddFriend = false },
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = scheme.surface,
             title = { Text("Add a friend") },
             text = {
                 OutlinedTextField(
@@ -371,7 +453,6 @@ fun HomeScreen(
     }
 }
 
-
 @Composable
 private fun EmptyFriendsState(hasFriends: Boolean) {
     Column(
@@ -380,15 +461,14 @@ private fun EmptyFriendsState(hasFriends: Boolean) {
     ) {
         Text(
             if (hasFriends) "Nothing in this filter" else "Start your BiteLedger",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
+            style = M3Type.titleLarge.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onBackground
         )
         Spacer(Modifier.height(8.dp))
         Text(
             if (hasFriends) "Try another filter to see your people."
-            else "Add a person above to start tracking shared food expenses.",
-            fontSize = 14.sp,
+            else "Tap Add person to start tracking shared food expenses.",
+            style = M3Type.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
