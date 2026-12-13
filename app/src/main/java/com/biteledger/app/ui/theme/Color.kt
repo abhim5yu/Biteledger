@@ -1,26 +1,70 @@
 package com.biteledger.app.ui.theme
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-// BiteLedger sage seed: #426B50. These tonal steps keep the brand coherent
-// while giving Material 3 surfaces a clearer light/dark hierarchy.
-val CanvasColor = Color(0xFFF6F7F1)
-val Paper = Color(0xFFFBFCF7)
-val SoftFill = Color(0xFFE8ECE4)
-val LightOutline = Color(0xFFBEC9BC)
+// Material 3 sage palette. Values follow the Home screen design spec.
+val CanvasColor = Color(0xFFF8FAF6)
+val Paper = Color(0xFFF8FAF6)
+val SoftFill = Color(0xFFE0E4DD)
+val LightOutline = Color(0xFF727971)
 val Hairline = Color.Transparent
-val Ink = Color(0xFF171E18)
-val MutedInk = Color(0xFF48564B)
-val Positive = Color(0xFF356747)
+val Ink = Color(0xFF191C19)
+val MutedInk = Color(0xFF424942)
+val Positive = Color(0xFF146C2E)
 val Destructive = Color(0xFFBA1A1A)
 val MutedCoral = Color(0xFF6B5F56)
 
-// Sage tonal palette for dark mode.
-val DarkCanvas = Color(0xFF101510)
-val DarkPaper = Color(0xFF191F19)
-val DarkSoftFill = Color(0xFF252D26)
-val DarkOutline = Color(0xFF424D43)
-val DarkInk = Color(0xFFE2E9E0)
-val DarkMutedInk = Color(0xFFB5C0B5)
-val PositiveDark = Color(0xFFB5D8BC)
+// Dark mode.
+val DarkCanvas = Color(0xFF111411)
+val DarkPaper = Color(0xFF111411)
+val DarkSoftFill = Color(0xFF2C312D)
+val DarkOutline = Color(0xFF8C938B)
+val DarkInk = Color(0xFFE1E3DF)
+val DarkMutedInk = Color(0xFFC2C8C0)
+val PositiveDark = Color(0xFF81C995)
 val DestructiveDark = Color(0xFFFFB4AB)
+
+/** Semantic colors for the Home screen, taken 1:1 from the design spec. */
+@Immutable
+data class BiteSemanticColors(
+    val heroContainer: Color,
+    val heroOnContainer: Color,
+    val owedAccent: Color,
+    val chipSelectedContainer: Color,
+    val chipSelectedContent: Color,
+    val buttonTonalContainer: Color,
+    val buttonTonalContent: Color,
+    val avatarContainer: Color,
+    val avatarText: Color,
+    val navBarContainer: Color,
+    val navIndicator: Color
+)
+
+val LightSemanticColors = BiteSemanticColors(
+    heroContainer = Color(0xFFDCE7DC),
+    heroOnContainer = Color(0xFF101F14),
+    owedAccent = Color(0xFF146C2E),
+    chipSelectedContainer = Color(0xFFD3E8D4),
+    chipSelectedContent = Color(0xFF101F14),
+    buttonTonalContainer = Color(0xFFE0E5DD),
+    buttonTonalContent = Color(0xFF191C19),
+    avatarContainer = Color(0xFFE0E4DD),
+    avatarText = Color(0xFF191C19),
+    navBarContainer = Color(0xFFEFF2EC),
+    navIndicator = Color(0xFFD3E8D4)
+)
+
+val DarkSemanticColors = BiteSemanticColors(
+    heroContainer = Color(0xFF232B24),
+    heroOnContainer = Color(0xFFE1E3DF),
+    owedAccent = Color(0xFF81C995),
+    chipSelectedContainer = Color(0xFF2B3D2F),
+    chipSelectedContent = Color(0xFFD3E8D4),
+    buttonTonalContainer = Color(0xFF2C312D),
+    buttonTonalContent = Color(0xFFE1E3DF),
+    avatarContainer = Color(0xFF2C312D),
+    avatarText = Color(0xFFE1E3DF),
+    navBarContainer = Color(0xFF1D201D),
+    navIndicator = Color(0xFF2B3D2F)
+)

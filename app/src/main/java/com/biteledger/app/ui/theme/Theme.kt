@@ -24,42 +24,43 @@ val Obsidian = DarkCanvas
 val Muted = MutedInk
 val LocalDark = staticCompositionLocalOf { false }
 
-// Fallback palette for devices without Android 12+ wallpaper-based dynamic color.
+// Dark scheme from the design spec (background #111411, containers #1D201D).
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFB5D8BC), onPrimary = Color(0xFF173522),
-    primaryContainer = Color(0xFF294B35), onPrimaryContainer = Color(0xFFD2EBD5),
+    primary = Color(0xFF81C995), onPrimary = Color(0xFF003914),
+    primaryContainer = Color(0xFF2B3D2F), onPrimaryContainer = Color(0xFFD3E8D4),
     secondary = Color(0xFFC1CDBF), onSecondary = Color(0xFF29352B),
-    secondaryContainer = Color(0xFF354638), onSecondaryContainer = Color(0xFFDCE8D9),
+    secondaryContainer = Color(0xFF2B3D2F), onSecondaryContainer = Color(0xFFD3E8D4),
     tertiary = Color(0xFFE2C6A5), onTertiary = Color(0xFF3E2D18),
     tertiaryContainer = Color(0xFF59452D), onTertiaryContainer = Color(0xFFFBE0BD),
     background = DarkCanvas, onBackground = DarkInk, surface = DarkPaper,
     onSurface = DarkInk, surfaceTint = Color.Transparent,
     surfaceVariant = DarkSoftFill, onSurfaceVariant = DarkMutedInk,
-    surfaceContainerLowest = Color(0xFF0C110D),
-    surfaceContainerLow = Color(0xFF171E18),
-    surfaceContainer = Color(0xFF1C241D),
-    surfaceContainerHigh = Color(0xFF252D26),
-    surfaceContainerHighest = Color(0xFF303931),
-    outline = DarkOutline, outlineVariant = Color(0xFF354036),
+    surfaceContainerLowest = Color(0xFF0C0F0C),
+    surfaceContainerLow = Color(0xFF191C19),
+    surfaceContainer = Color(0xFF1D201D),
+    surfaceContainerHigh = Color(0xFF272B27),
+    surfaceContainerHighest = Color(0xFF323632),
+    outline = DarkOutline, outlineVariant = Color(0xFF424942),
     error = DestructiveDark
 )
 
+// Light scheme from the design spec (background #F8FAF6, containers #EFF2EC).
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF38664A), onPrimary = Color.White,
-    primaryContainer = Color(0xFFD8EBDD), onPrimaryContainer = Color(0xFF102F1C),
+    primary = Color(0xFF146C2E), onPrimary = Color.White,
+    primaryContainer = Color(0xFFD3E8D4), onPrimaryContainer = Color(0xFF101F14),
     secondary = Color(0xFF526B58), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFDCE8DC), onSecondaryContainer = Color(0xFF203A29),
+    secondaryContainer = Color(0xFFD3E8D4), onSecondaryContainer = Color(0xFF101F14),
     tertiary = Color(0xFF765A39), onTertiary = Color.White,
     tertiaryContainer = Color(0xFFF3E0C7), onTertiaryContainer = Color(0xFF2B1B07),
     background = CanvasColor, onBackground = Ink, surface = Paper,
     onSurface = Ink, surfaceTint = Color.Transparent,
     surfaceVariant = SoftFill, onSurfaceVariant = MutedInk,
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF1F4ED),
-    surfaceContainer = Color(0xFFEBEFE7),
-    surfaceContainerHigh = Color(0xFFE4EAE1),
-    surfaceContainerHighest = Color(0xFFDDE5DA),
-    outline = LightOutline, outlineVariant = Color(0xFFD6DED3),
+    surfaceContainerLow = Color(0xFFF3F6F0),
+    surfaceContainer = Color(0xFFEFF2EC),
+    surfaceContainerHigh = Color(0xFFE9ECE5),
+    surfaceContainerHighest = Color(0xFFE0E4DD),
+    outline = LightOutline, outlineVariant = Color(0xFFC2C8C0),
     error = Destructive
 )
 
@@ -82,17 +83,17 @@ private val BiteTypography = Typography(
     labelLarge = TextStyle(fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp)
 )
 
+/** Stock Material 3 type scale (full sizes, line heights, tracking) used by the Home screen. */
+val M3Type = Typography()
+
 @Composable
 fun BiteTheme(
     dark: Boolean,
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    // 60/30/10 color balance: neutral surface roles dominate, tonal containers
-    // group related content, and primary/tertiary roles provide restrained accents.
-    // Android 12+ derives these roles from the user's wallpaper; older versions
-    // retain BiteLedger's sage fallback palette.
+    // The spec palette is fixed. Wallpaper-based dynamic color is opt-in only.
     val colors = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
