@@ -156,7 +156,6 @@ fun FriendScreen(
     var displayedMonth by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     val editing = entries.firstOrNull { it.id == editingId }
     val scheme = MaterialTheme.colorScheme
-    val scheme = MaterialTheme.colorScheme
     val pc = PersonColors(
         background = scheme.background,
         containerLow = scheme.surfaceContainerLow,
