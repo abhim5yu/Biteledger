@@ -84,7 +84,6 @@ import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.initials
 import com.biteledger.app.ui.money
 import com.biteledger.app.ui.statusText
-import com.biteledger.app.ui.theme.LocalDark
 import com.biteledger.app.ui.theme.M3Type
 import java.time.Instant
 import java.time.LocalDate
@@ -112,35 +111,7 @@ private data class PersonColors(
     val monthLabel: Color
 )
 
-private val DarkPerson = PersonColors(
-    background = Color(0xFF0E0E0E),
-    containerLow = Color(0xFF181818),
-    container = Color(0xFF212121),
-    containerHigh = Color(0xFF2C2C2C),
-    primary = Color(0xFFFFFFFF),
-    onPrimary = Color(0xFF121212),
-    secondaryContainer = Color(0xFF3A3A3A),
-    onSurface = Color(0xFFF5F5F5),
-    onSurfaceVariant = Color(0xFF9E9E9E),
-    outline = Color(0xFF757575),
-    badgeText = Color(0xFFD4D4D4),
-    monthLabel = Color(0xFFE0E0E0)
-)
 
-private val LightPerson = PersonColors(
-    background = Color(0xFFF5F5F5),
-    containerLow = Color(0xFFEEEEEE),
-    container = Color(0xFFE6E6E6),
-    containerHigh = Color(0xFFD9D9D9),
-    primary = Color(0xFF121212),
-    onPrimary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFC9C9C9),
-    onSurface = Color(0xFF121212),
-    onSurfaceVariant = Color(0xFF5F5F5F),
-    outline = Color(0xFF8A8A8A),
-    badgeText = Color(0xFF3A3A3A),
-    monthLabel = Color(0xFF2A2A2A)
-)
 
 /** Expressive scalloped "cookie" shape with [lobes] rounded lobes. */
 private class CookieShape(private val lobes: Int = 8) : Shape {
@@ -185,7 +156,20 @@ fun FriendScreen(
     var displayedMonth by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     val editing = entries.firstOrNull { it.id == editingId }
     val scheme = MaterialTheme.colorScheme
-    val pc = if (LocalDark.current) DarkPerson else LightPerson
+    val pc = PersonColors(
+        background = scheme.background,
+        containerLow = scheme.surfaceContainerLow,
+        container = scheme.surfaceContainer,
+        containerHigh = scheme.surfaceContainerHigh,
+        primary = scheme.primary,
+        onPrimary = scheme.onPrimary,
+        secondaryContainer = scheme.secondaryContainer,
+        onSurface = scheme.onSurface,
+        onSurfaceVariant = scheme.onSurfaceVariant,
+        outline = scheme.outline,
+        badgeText = scheme.onSurfaceVariant,
+        monthLabel = scheme.onSurface
+    )
 
     LaunchedEffect(editing?.id) {
         if (editing != null) {

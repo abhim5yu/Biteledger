@@ -44,7 +44,7 @@ data class BiteSemanticColors(
 val LightSemanticColors = BiteSemanticColors(
     heroContainer = Color(0xFFD9D9D9),
     heroOnContainer = Color(0xFF121212),
-    owedAccent = Color(0xFF121212),
+    owedAccent = Destructive,
     chipSelectedContainer = Color(0xFFD9D9D9),
     chipSelectedContent = Color(0xFF121212),
     buttonTonalContainer = Color(0xFFD9D9D9),
@@ -58,7 +58,7 @@ val LightSemanticColors = BiteSemanticColors(
 val DarkSemanticColors = BiteSemanticColors(
     heroContainer = Color(0xFF2C2C2C),
     heroOnContainer = Color(0xFFF5F5F5),
-    owedAccent = Color(0xFFFFFFFF),
+    owedAccent = DestructiveDark,
     chipSelectedContainer = Color(0xFF3A3A3A),
     chipSelectedContent = Color(0xFFF5F5F5),
     buttonTonalContainer = Color(0xFF2C2C2C),

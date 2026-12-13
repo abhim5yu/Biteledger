@@ -13,8 +13,8 @@ android {
         applicationId = "com.biteledger.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = providers.gradleProperty("appVersionCode").orNull?.toInt() ?: 1
-        versionName = providers.gradleProperty("appVersionName").orNull ?: "1.0"
+        versionCode = providers.gradleProperty("appVersionCode").orNull?.toInt() ?: 2
+        versionName = providers.gradleProperty("appVersionName").orNull ?: "1.1"
     }
 
     buildFeatures {
@@ -52,6 +52,7 @@ android {
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.09.00"))
     implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.material:material-icons-extended")

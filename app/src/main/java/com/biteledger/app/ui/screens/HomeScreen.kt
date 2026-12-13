@@ -1,5 +1,11 @@
 package com.biteledger.app.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Search
@@ -92,11 +99,15 @@ fun HomeScreen(
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("All") }
+    var searchExpanded by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     var showAddFriend by rememberSaveable { mutableStateOf(false) }
     val visibleFriends = when (filter) {
         "Owed" -> friends.filter { it.owed > 0 }
         "Settled" -> friends.filter { it.owed <= 0 }
         else -> friends
+    }.filter { row ->
+        searchQuery.isBlank() || displayName(row.friend.name).contains(searchQuery.trim(), ignoreCase = true)
     }
     val friendNames = friends.associate { it.friend.id to displayName(it.friend.name) }
     val recentEntries = entries.sortedByDescending { it.timestamp }.take(2)
@@ -122,14 +133,20 @@ fun HomeScreen(
                 },
                 actions = {
                     IconButton(
-                        onClick = { /* Search is not implemented yet. */ },
+                        onClick = {
+                            searchExpanded = !searchExpanded
+                            if (!searchExpanded) searchQuery = ""
+                        },
                         modifier = Modifier.size(40.dp),
                         colors = IconButtonDefaults.iconButtonColors(
                             containerColor = semantic.buttonTonalContainer,
                             contentColor = semantic.buttonTonalContent
                         )
                     ) {
-                        Icon(Icons.Rounded.Search, contentDescription = "Search")
+                        Icon(
+                            if (searchExpanded) Icons.Rounded.Close else Icons.Rounded.Search,
+                            contentDescription = if (searchExpanded) "Close search" else "Search people"
+                        )
                     }
                     Spacer(Modifier.width(8.dp))
                 }
@@ -140,6 +157,30 @@ fun HomeScreen(
                 contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                item {
+                    AnimatedVisibility(
+                        visible = searchExpanded,
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut() + shrinkVertically()
+                    ) {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            modifier = Modifier.fillMaxWidth().animateContentSize(),
+                            singleLine = true,
+                            placeholder = { Text("Search people") },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                            trailingIcon = {
+                                if (searchQuery.isNotEmpty()) {
+                                    IconButton(onClick = { searchQuery = "" }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = "Clear search")
+                                    }
+                                }
+                            }
+                        )
+                    }
+                }
+
                 // Filter chips
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -185,6 +226,7 @@ fun HomeScreen(
                             )
                             Text(
                                 "₹${com.biteledger.app.ui.amountText(total)}",
+                                modifier = Modifier.animateContentSize(),
                                 style = M3Type.displayLarge.copy(
                                     fontSize = 52.sp,
                                     lineHeight = 60.sp,
@@ -230,7 +272,12 @@ fun HomeScreen(
                 }
 
                 if (visibleFriends.isEmpty()) {
-                    item { EmptyFriendsState(friends.isNotEmpty()) }
+                    item {
+                        EmptyFriendsState(
+                            hasFriends = friends.isNotEmpty(),
+                            searching = searchQuery.isNotBlank()
+                        )
+                    }
                 } else {
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -454,20 +501,27 @@ fun HomeScreen(
 }
 
 @Composable
-private fun EmptyFriendsState(hasFriends: Boolean) {
+private fun EmptyFriendsState(hasFriends: Boolean, searching: Boolean = false) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = 30.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            if (hasFriends) "Nothing in this filter" else "Start your BiteLedger",
+            when {
+                searching -> "No people found"
+                hasFriends -> "Nothing in this filter"
+                else -> "Start your BiteLedger"
+            },
             style = M3Type.titleLarge.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onBackground
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            if (hasFriends) "Try another filter to see your people."
-            else "Tap Add person to start tracking shared food expenses.",
+            when {
+                searching -> "Try a different name or clear your search."
+                hasFriends -> "Try another filter to see your people."
+                else -> "Tap Add person to start tracking shared food expenses."
+            },
             style = M3Type.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
