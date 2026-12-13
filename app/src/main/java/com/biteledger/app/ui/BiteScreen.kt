@@ -1,6 +1,7 @@
 package com.biteledger.app.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -87,43 +88,54 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
                 .padding(innerPadding)
                 .then(if (screenOwnsTopInset) Modifier else Modifier.statusBarsPadding())
         ) {
-            when {
-                selected != null && current != null -> FriendScreen(
-                    row = current,
-                    vm = vm,
-                    onBack = { selected = null },
-                    onRemoved = { selected = null },
-                    onHistory = { selected = null; tab = "History" }
-                )
-                tab == "Settings" -> SettingsScreen(
-                    theme = theme,
-                    onTheme = onTheme,
-                    onBack = { tab = "Home" }
-                )
-                tab == "People" -> PeopleScreen(
-                    friends = friends,
-                    onOpen = { selected = it },
-                    onHome = { tab = "Home" },
-                    onSettings = { tab = "Settings" }
-                )
-                tab == "History" -> HistoryScreen(
-                    entries = entries,
-                    friends = friends,
-                    onHome = { tab = "Home" },
-                    onPeople = { tab = "People" },
-                    onSettings = { tab = "Settings" }
-                )
-                else -> HomeScreen(
-                    friends = friends,
-                    entries = entries,
-                    total = total,
-                    onAdd = vm::addFriend,
-                    onQuick = { id -> vm.addDailyFood(id) },
-                    onOpen = { selected = it },
-                    onPeople = { tab = "People" },
-                    onHistory = { tab = "History" },
-                    onSettings = { tab = "Settings" }
-                )
+            Crossfade(
+                targetState = if (showingFriend) "Friend:${selected}" else tab,
+                label = "screen-transition"
+            ) { destination ->
+                when {
+                    destination.startsWith("Friend:") -> {
+                        val friendId = destination.substringAfter("Friend:").toLongOrNull()
+                        val friend = friends.firstOrNull { it.friend.id == friendId }
+                        if (friend != null) {
+                            FriendScreen(
+                                row = friend,
+                                vm = vm,
+                                onBack = { selected = null },
+                                onRemoved = { selected = null },
+                                onHistory = { selected = null; tab = "History" }
+                            )
+                        }
+                    }
+                    destination == "Settings" -> SettingsScreen(
+                        theme = theme,
+                        onTheme = onTheme,
+                        onBack = { tab = "Home" }
+                    )
+                    destination == "People" -> PeopleScreen(
+                        friends = friends,
+                        onOpen = { selected = it },
+                        onHome = { tab = "Home" },
+                        onSettings = { tab = "Settings" }
+                    )
+                    destination == "History" -> HistoryScreen(
+                        entries = entries,
+                        friends = friends,
+                        onHome = { tab = "Home" },
+                        onPeople = { tab = "People" },
+                        onSettings = { tab = "Settings" }
+                    )
+                    else -> HomeScreen(
+                        friends = friends,
+                        entries = entries,
+                        total = total,
+                        onAdd = vm::addFriend,
+                        onQuick = { id -> vm.addDailyFood(id) },
+                        onOpen = { selected = it },
+                        onPeople = { tab = "People" },
+                        onHistory = { tab = "History" },
+                        onSettings = { tab = "Settings" }
+                    )
+                }
             }
             SnackbarHost(
                 hostState = snackbar,
