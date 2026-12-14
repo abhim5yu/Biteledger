@@ -334,7 +334,7 @@ fun FriendScreen(
                         shape = CircleShape,
                         contentPadding = PaddingValues(horizontal = 12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (row.foodToday) pc.surfaceVariant else pc.containerHigh,
+                            containerColor = if (row.foodToday) pc.containerLow else pc.containerHigh,
                             contentColor = if (row.foodToday) pc.onSurfaceVariant else pc.onSurface
                         )
                     ) {
