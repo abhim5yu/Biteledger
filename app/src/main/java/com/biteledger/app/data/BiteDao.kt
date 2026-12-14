@@ -21,6 +21,9 @@ interface BiteDao {
     @Query("SELECT EXISTS(SELECT 1 FROM entries WHERE friendId = :friendId AND type = 'food' AND timestamp >= :start AND timestamp < :end)")
     suspend fun hasFoodEntryBetween(friendId: Long, start: Long, end: Long): Boolean
 
+    @Query("SELECT id FROM entries WHERE friendId = :friendId AND type = 'food' AND timestamp >= :start AND timestamp < :end ORDER BY timestamp DESC LIMIT 1")
+    suspend fun foodEntryIdBetween(friendId: Long, start: Long, end: Long): Long?
+
     @Insert
     suspend fun insertFriend(friend: FriendEntity): Long
 
