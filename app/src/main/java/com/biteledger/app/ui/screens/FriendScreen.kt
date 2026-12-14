@@ -329,22 +329,19 @@ fun FriendScreen(
                         Text("Add payment", style = M3Type.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), maxLines = 1)
                     }
                     Button(
-                        onClick = { vm.addDailyFood(friendId) },
-                        enabled = !row.foodToday,
+                        onClick = { vm.toggleDailyFood(friendId) },
                         modifier = Modifier.weight(1f).height(56.dp),
                         shape = CircleShape,
                         contentPadding = PaddingValues(horizontal = 12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = pc.containerHigh,
-                            contentColor = pc.onSurface,
-                            disabledContainerColor = pc.containerHigh,
-                            disabledContentColor = pc.onSurfaceVariant
+                            containerColor = if (row.foodToday) pc.surfaceVariant else pc.containerHigh,
+                            contentColor = if (row.foodToday) pc.onSurfaceVariant else pc.onSurface
                         )
                     ) {
                         Icon(Icons.Rounded.EventAvailable, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            if (row.foodToday) "Added today" else "₹25 for today",
+                            if (row.foodToday) "Added today · Undo" else "₹25 for today",
                             style = M3Type.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
                             maxLines = 1
                         )
