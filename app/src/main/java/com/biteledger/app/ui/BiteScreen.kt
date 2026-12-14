@@ -129,7 +129,7 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
                         entries = entries,
                         total = total,
                         onAdd = vm::addFriend,
-                        onQuick = { id -> vm.addDailyFood(id) },
+                        onQuick = { id -> vm.toggleDailyFood(id) },
                         onOpen = { selected = it },
                         onPeople = { tab = "People" },
                         onHistory = { tab = "History" },
