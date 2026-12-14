@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Restaurant
@@ -326,23 +327,47 @@ fun HomeScreen(
                                             )
                                         }
                                         Spacer(Modifier.width(12.dp))
-                                        FilledTonalButton(
-                                            onClick = { onQuick(row.friend.id) },
-                                            modifier = Modifier.height(32.dp),
-                                            shape = CircleShape,
-                                            contentPadding = PaddingValues(horizontal = 12.dp),
-                                            colors = ButtonDefaults.filledTonalButtonColors(
-                                                containerColor = semantic.buttonTonalContainer,
-                                                contentColor = semantic.buttonTonalContent
-                                            )
-                                        ) {
-                                            Icon(
-                                                Icons.Rounded.Add,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            Spacer(Modifier.width(4.dp))
-                                            Text("Add", style = M3Type.labelLarge)
+                                        if (row.foodToday) {
+                                            Surface(
+                                                onClick = { onQuick(row.friend.id) },
+                                                modifier = Modifier.height(32.dp),
+                                                shape = CircleShape,
+                                                color = scheme.surfaceVariant,
+                                                contentColor = muted
+                                            ) {
+                                                Row(
+                                                    Modifier.padding(horizontal = 10.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.Center
+                                                ) {
+                                                    Icon(
+                                                        Icons.Outlined.EventAvailable,
+                                                        contentDescription = "Added today",
+                                                        modifier = Modifier.size(17.dp)
+                                                    )
+                                                    Spacer(Modifier.width(6.dp))
+                                                    Text("Added today", style = M3Type.labelMedium, color = muted)
+                                                }
+                                            }
+                                        } else {
+                                            FilledTonalButton(
+                                                onClick = { onQuick(row.friend.id) },
+                                                modifier = Modifier.height(32.dp),
+                                                shape = CircleShape,
+                                                contentPadding = PaddingValues(horizontal = 12.dp),
+                                                colors = ButtonDefaults.filledTonalButtonColors(
+                                                    containerColor = semantic.buttonTonalContainer,
+                                                    contentColor = semantic.buttonTonalContent
+                                                )
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.Add,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                                Spacer(Modifier.width(4.dp))
+                                                Text("Add", style = M3Type.labelLarge)
+                                            }
                                         }
                                     }
                                 }
