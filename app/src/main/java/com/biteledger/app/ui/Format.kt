@@ -26,7 +26,7 @@ fun relativeDateText(ts: Long): String {
 fun statusText(owed: Int): String = when {
     owed > 0 -> "Owes ${money(owed)}"
     owed < 0 -> "Advance ${money(-owed)}"
-    else -> "All settled"
+    else -> "₹0 · All settled"
 }
 
 /** "adharsh kumar" -> "Adharsh Kumar" */
