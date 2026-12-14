@@ -29,7 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Restaurant
@@ -341,17 +341,11 @@ fun HomeScreen(
                                                     horizontalArrangement = Arrangement.Center
                                                 ) {
                                                     Icon(
-                                                        Icons.Outlined.CalendarToday,
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(15.dp)
+                                                        Icons.Outlined.EventAvailable,
+                                                        contentDescription = "Added today",
+                                                        modifier = Modifier.size(17.dp)
                                                     )
-                                                    Spacer(Modifier.width(5.dp))
-                                                    Icon(
-                                                        Icons.Rounded.Check,
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(13.dp)
-                                                    )
-                                                    Spacer(Modifier.width(4.dp))
+                                                    Spacer(Modifier.width(6.dp))
                                                     Text("Added today", style = M3Type.labelMedium, color = muted)
                                                 }
                                             }
