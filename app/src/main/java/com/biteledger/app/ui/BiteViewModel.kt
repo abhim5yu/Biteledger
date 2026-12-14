@@ -91,8 +91,8 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
         }
     }
 
-    /** Adds the standard ₹25 daily food entry at most once per person per local calendar day. */
-    fun addDailyFood(friendId: Long) {
+    /** Toggles the standard ₹25 food entry for this person and local calendar day. */
+    fun toggleDailyFood(friendId: Long) {
         viewModelScope.launch {
             val lock = dailyFoodLocks.getOrPut(friendId) { Mutex() }
             lock.withLock {
@@ -100,11 +100,15 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
                 val today = LocalDate.now(zone)
                 val start = today.atStartOfDay(zone).toInstant().toEpochMilli()
                 val end = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-                if (dao.hasFoodEntryBetween(friendId, start, end)) return@withLock
-                val id = dao.insertEntry(
-                    EntryEntity(friendId = friendId, type = TYPE_FOOD, amount = FOOD_PRICE, note = "Food", timestamp = System.currentTimeMillis())
-                )
-                _events.emit(UndoEvent(id, "${money(FOOD_PRICE)} added"))
+                val existingId = dao.foodEntryIdBetween(friendId, start, end)
+                if (existingId != null) {
+                    dao.deleteEntryById(existingId)
+                } else {
+                    val id = dao.insertEntry(
+                        EntryEntity(friendId = friendId, type = TYPE_FOOD, amount = FOOD_PRICE, note = "Food", timestamp = System.currentTimeMillis())
+                    )
+                    _events.emit(UndoEvent(id, "${money(FOOD_PRICE)} added"))
+                }
             }
         }
     }
