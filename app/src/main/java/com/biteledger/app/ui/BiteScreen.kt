@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.biteledger.app.ui.screens.BankTransactionsScreen
 import com.biteledger.app.ui.screens.AppBottomNavigation
 import com.biteledger.app.ui.screens.FriendScreen
 import com.biteledger.app.ui.screens.HistoryScreen
@@ -65,7 +66,7 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
 
     // Home and Person details apply the status-bar inset themselves. The other tabs get it here.
     val showingFriend = selected != null && current != null
-    val screenOwnsTopInset = showingFriend || (tab != "Settings" && tab != "People" && tab != "History")
+    val screenOwnsTopInset = showingFriend || (tab != "Settings" && tab != "People" && tab != "History" && tab != "BankTransactions")
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -109,7 +110,11 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
                     destination == "Settings" -> SettingsScreen(
                         theme = theme,
                         onTheme = onTheme,
-                        onBack = { tab = "Home" }
+                        onBack = { tab = "Home" },
+                        onTransactions = { tab = "BankTransactions" }
+                    )
+                    destination == "BankTransactions" -> BankTransactionsScreen(
+                        onBack = { tab = "Settings" }
                     )
                     destination == "People" -> PeopleScreen(
                         friends = friends,
