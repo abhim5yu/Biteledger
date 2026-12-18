@@ -1,6 +1,13 @@
 name: PR Signed APK
 
 on:
+  push:
+    branches: [feature/transaction-insights]
+    paths:
+      - '.github/workflows/pr-signed-apk.yml'
+      - 'app/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
