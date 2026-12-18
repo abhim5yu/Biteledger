@@ -107,23 +107,31 @@ jobs:
         run: |
           set -euo pipefail
           BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
-          LATEST_ASSET="$(gh release view --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name | endswith(".apk")) | .url' | head -n 1)"
-          if [ -z "$LATEST_ASSET" ]; then
-            echo "::error::No APK asset found on the latest release; cannot verify update-signing identity."
+          TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          mkdir -p "$RUNNER_TEMP/latest-release"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir "$RUNNER_TEMP/latest-release"
+          BASE_APK="$(find "$RUNNER_TEMP/latest-release" -name '*.apk' -print -quit)"
+          if [ -z "$BASE_APK" ]; then
+            echo "::error::No APK asset found in release $TAG; refusing to publish an unverified update APK."
             exit 1
           fi
-          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir "$RUNNER_TEMP/latest-release"
-          BASE_APK="$(find "$RUNNER_TEMP/latest-release" -name '*.apk' -print -quit)"
-          test -n "$BASE_APK"
           "$BT/apksigner" verify --print-certs "$BASE_APK" > "$RUNNER_TEMP/base-cert.txt"
           "$BT/apksigner" verify --print-certs "out/BiteLedger-v$VERSION.apk" > "$RUNNER_TEMP/pr-cert.txt"
-          BASE_CERT="$(grep 'Signer #1 certificate SHA-256 digest:' "$RUNNER_TEMP/base-cert.txt" | head -n 1 | awk '{print $NF}')"
-          PR_CERT="$(grep 'Signer #1 certificate SHA-256 digest:' "$RUNNER_TEMP/pr-cert.txt" | head -n 1 | awk '{print $NF}')"
-          if [ -z "$BASE_CERT" ] || [ "$BASE_CERT" != "$PR_CERT" ]; then
-            echo "::error::PR APK signing certificate does not match the latest published APK."
+          BASE_CERT="$(sed -nE 's/.*certificate SHA-256 digest: ([[:xdigit:]]+).*/\1/p' "$RUNNER_TEMP/base-cert.txt" | head -n 1)"
+          PR_CERT="$(sed -nE 's/.*certificate SHA-256 digest: ([[:xdigit:]]+).*/\1/p' "$RUNNER_TEMP/pr-cert.txt" | head -n 1)"
+          if [ -z "$BASE_CERT" ] || [ -z "$PR_CERT" ]; then
+            echo "::error::Could not read signer certificate fingerprints from both APKs."
+            cat "$RUNNER_TEMP/base-cert.txt"
+            cat "$RUNNER_TEMP/pr-cert.txt"
             exit 1
           fi
-          echo "Signing certificate matches the published BiteLedger APK."
+          if [ "$BASE_CERT" != "$PR_CERT" ]; then
+            echo "::error::PR APK signing certificate does not match the published APK ($TAG)."
+            echo "Published APK signer: $BASE_CERT"
+            echo "PR APK signer: $PR_CERT"
+            exit 1
+          fi
+          echo "Signing certificate matches the published APK $TAG."
 
       - name: Upload signed PR APK
         uses: actions/upload-artifact@v4
