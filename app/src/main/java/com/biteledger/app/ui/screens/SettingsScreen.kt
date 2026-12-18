@@ -61,7 +61,8 @@ private data class AppUpdate(
 fun SettingsScreen(
     theme: String,
     onTheme: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onTransactions: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -162,6 +163,12 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Money insights", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("Search transactions from a bank statement you choose to import.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PrimaryAction(label = "Open transaction search", enabled = true, onClick = onTransactions)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
