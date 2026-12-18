@@ -37,3 +37,12 @@ Read this section first when starting a new AI chat on this repo.
 1. Build and visually check both themes on a device.
 2. Implement Home search, or remove the button.
 3. Apply the same treatment to People, History and Settings.
+
+
+### Transaction insights (prototype)
+- Settings -> Money insights opens a local bank-statement CSV importer.
+- Users can search imported narration/counterparty text and see matching debit, credit, and net totals.
+- CSV parsing supports common date, narration/description, debit, credit, amount, and Dr/Cr columns; bank export formats vary.
+- Imported records currently remain in screen memory only and are not uploaded or persisted. Re-import after leaving the screen or restarting the app.
+- This is not a live bank connection and does not implement Account Aggregator APIs or AI question answering. Do not request or store bank passwords, OTPs, or credentials.
+- Counterparty extraction is heuristic: verify matches against the original bank statement before relying on totals.
