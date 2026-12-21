@@ -75,6 +75,9 @@ import com.biteledger.app.ui.relativeDateText
 import com.biteledger.app.ui.statusText
 import com.biteledger.app.ui.theme.M3Type
 import com.biteledger.app.ui.theme.biteColors
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** Material 3 Expressive segmented stack: 20dp outer corners, 4dp inner corners. */
 private fun segmentShape(index: Int, count: Int): RoundedCornerShape {
@@ -220,22 +223,58 @@ fun HomeScreen(
                         shadowElevation = 0.dp
                     ) {
                         Column(Modifier.fillMaxWidth().padding(20.dp)) {
-                            Text(
-                                "Total owed to you",
-                                style = M3Type.labelLarge,
-                                color = muted
-                            )
-                            Text(
-                                "₹${com.biteledger.app.ui.amountText(total)}",
-                                modifier = Modifier.animateContentSize(),
-                                style = M3Type.displayLarge.copy(
-                                    fontSize = 52.sp,
-                                    lineHeight = 60.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFeatureSettings = "tnum"
-                                ),
-                                color = semantic.owedAccent
-                            )
+                            val zone = ZoneId.systemDefault()
+                            val today = LocalDate.now(zone)
+                            val todayFoodTotal = entries
+                                .filter { entry ->
+                                    entry.type == TYPE_FOOD &&
+                                        Instant.ofEpochMilli(entry.timestamp).atZone(zone).toLocalDate() == today
+                                }
+                                .sumOf { it.amount }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        "Total owed to you",
+                                        style = M3Type.labelLarge,
+                                        color = muted
+                                    )
+                                    Text(
+                                        "₹${com.biteledger.app.ui.amountText(total)}",
+                                        modifier = Modifier.animateContentSize(),
+                                        style = M3Type.displayLarge.copy(
+                                            fontSize = 32.sp,
+                                            lineHeight = 40.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            fontFeatureSettings = "tnum"
+                                        ),
+                                        color = semantic.owedAccent,
+                                        maxLines = 1
+                                    )
+                                }
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        "Total amount today",
+                                        style = M3Type.labelLarge,
+                                        color = muted
+                                    )
+                                    Text(
+                                        "₹${com.biteledger.app.ui.amountText(todayFoodTotal)}",
+                                        modifier = Modifier.animateContentSize(),
+                                        style = M3Type.displayLarge.copy(
+                                            fontSize = 32.sp,
+                                            lineHeight = 40.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            fontFeatureSettings = "tnum"
+                                        ),
+                                        color = semantic.heroOnContainer,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
                             TextButton(
                                 onClick = onHistory,
                                 contentPadding = PaddingValues(0.dp),
