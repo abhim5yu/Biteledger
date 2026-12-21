@@ -51,10 +51,7 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
           mkdir -p out
-          KS_PASS="$KEYSTORE_PASSWORD" K_PASS="$KEY_PASSWORD" "$BT/apksigner" sign \\
-            --ks release.jks --ks-pass env:KS_PASS \\
-            --key-alias "$KEY_ALIAS" --key-pass env:K_PASS \\
-            --out "out/BiteLedger-v$VERSION_NAME.apk" aligned.apk
+          KS_PASS="$KEYSTORE_PASSWORD" K_PASS="$KEY_PASSWORD" "$BT/apksigner" sign --ks release.jks --ks-pass env:KS_PASS --key-alias "$KEY_ALIAS" --key-pass env:K_PASS --out "out/BiteLedger-v$VERSION_NAME.apk" aligned.apk
           "$BT/apksigner" verify "out/BiteLedger-v$VERSION_NAME.apk"
           rm -f release.jks aligned.apk
 
