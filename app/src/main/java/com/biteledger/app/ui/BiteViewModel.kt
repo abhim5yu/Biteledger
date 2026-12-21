@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -38,6 +39,15 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
 
     private val dailyFoodLocks = ConcurrentHashMap<Long, Mutex>()
 
+    init {
+        viewModelScope.launch {
+            val existingFriends = dao.friends().first()
+            if (existingFriends.none { it.name.equals("Myself", ignoreCase = true) }) {
+                dao.insertFriend(FriendEntity(name = "Myself"))
+            }
+        }
+    }
+
     private val _events = MutableSharedFlow<UndoEvent>(extraBufferCapacity = 16)
     val events: SharedFlow<UndoEvent> = _events.asSharedFlow()
 
@@ -47,12 +57,13 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
 
     // Positive balance is owed; negative balance is advance credit.
     val friends: StateFlow<List<FriendRow>> = combine(dao.friends(), dao.entries()) { friends, entries ->
-        val today = LocalDate.now()
+        val today = LocalDate.now(ZoneId.systemDefault())
         friends.map { f ->
             val mine = entries.filter { it.friendId == f.id }
+            val isSelf = f.name.equals("Myself", ignoreCase = true)
             FriendRow(
                 friend = f,
-                owed = mine.sumOf { if (it.type == TYPE_FOOD) it.amount else -it.amount },
+                owed = if (isSelf) 0 else mine.sumOf { if (it.type == TYPE_FOOD) it.amount else -it.amount },
                 foodToday = mine.any { it.type == TYPE_FOOD && dayOf(it.timestamp) == today }
             )
         }
