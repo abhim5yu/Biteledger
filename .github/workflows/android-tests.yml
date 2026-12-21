@@ -59,7 +59,7 @@ jobs:
           rm -f release.jks aligned.apk
 
       - name: Upload release-signed APK
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        if: ${{ env.HAS_SIGNING_KEY == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: biteledger-release-apk
