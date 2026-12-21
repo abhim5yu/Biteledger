@@ -13,6 +13,8 @@ permissions:
 jobs:
   unit-tests-and-build:
     runs-on: ubuntu-latest
+    env:
+      HAS_SIGNING_KEY: ${{ secrets.KEYSTORE_BASE64 != '' }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -35,7 +37,7 @@ jobs:
         run: gradle --no-daemon assembleDebug
 
       - name: Build release-signed APK
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        if: ${{ env.HAS_SIGNING_KEY == 'true' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
