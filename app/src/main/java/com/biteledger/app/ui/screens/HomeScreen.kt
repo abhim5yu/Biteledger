@@ -112,7 +112,7 @@ fun HomeScreen(
         else -> friends
     }.filter { row ->
         searchQuery.isBlank() || displayName(row.friend.name).contains(searchQuery.trim(), ignoreCase = true)
-    }
+    }.sortedByDescending { row -> displayName(row.friend.name).equals("Myself", ignoreCase = true) }
     val friendNames = friends.associate { it.friend.id to displayName(it.friend.name) }
     val recentEntries = entries.sortedByDescending { it.timestamp }.take(2)
     val scheme = MaterialTheme.colorScheme
@@ -353,17 +353,19 @@ fun HomeScreen(
                                                 color = scheme.onSurface,
                                                 maxLines = 1
                                             )
-                                            Text(
-                                                if (row.owed < 0) {
-                                                    "${statusText(row.owed)} · ${row.advanceDays} days remaining"
-                                                } else {
-                                                    statusText(row.owed)
-                                                },
-                                                style = M3Type.bodyMedium.copy(
-                                                    fontWeight = if (owing) FontWeight.SemiBold else FontWeight.Normal
-                                                ),
-                                                color = if (owing) semantic.owedAccent else muted
-                                            )
+                                            if (!personName.equals("Myself", ignoreCase = true)) {
+                                                Text(
+                                                    if (row.owed < 0) {
+                                                        "${statusText(row.owed)} · ${row.advanceDays} days remaining"
+                                                    } else {
+                                                        statusText(row.owed)
+                                                    },
+                                                    style = M3Type.bodyMedium.copy(
+                                                        fontWeight = if (owing) FontWeight.SemiBold else FontWeight.Normal
+                                                    ),
+                                                    color = if (owing) semantic.owedAccent else muted
+                                                )
+                                            }
                                         }
                                         Spacer(Modifier.width(12.dp))
                                         if (row.foodToday) {
