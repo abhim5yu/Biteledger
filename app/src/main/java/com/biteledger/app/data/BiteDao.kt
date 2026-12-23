@@ -18,6 +18,9 @@ interface BiteDao {
     @Query("SELECT * FROM entries")
     fun entries(): Flow<List<EntryEntity>>
 
+    @Query("SELECT * FROM entries WHERE id = :entryId LIMIT 1")
+    suspend fun entryById(entryId: Long): EntryEntity?
+
     @Query("SELECT * FROM entries WHERE friendId = :friendId ORDER BY timestamp DESC")
     fun entriesFor(friendId: Long): Flow<List<EntryEntity>>
 
