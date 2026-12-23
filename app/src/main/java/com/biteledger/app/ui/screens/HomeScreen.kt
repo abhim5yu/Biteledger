@@ -39,11 +39,9 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -344,6 +342,24 @@ fun HomeScreen(
                     }
                 }
 
+                // Add person is part of the scroll content, never an overlay on a person card.
+                item {
+                    FilledTonalButton(
+                        onClick = { showAddFriend = true },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = semantic.chipSelectedContainer,
+                            contentColor = semantic.chipSelectedContent
+                        )
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Add person", style = M3Type.labelLarge)
+                    }
+                }
+
                 // Recent activity header
                 item {
                     Row(
@@ -449,17 +465,6 @@ fun HomeScreen(
             }
         }
 
-        // Primary action, anchored above the NavigationBar (Scaffold already reserves its height).
-        ExtendedFloatingActionButton(
-            onClick = { showAddFriend = true },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            shape = RoundedCornerShape(16.dp),
-            containerColor = semantic.chipSelectedContainer,
-            contentColor = semantic.chipSelectedContent,
-            elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
-            icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-            text = { Text("Add person") }
-        )
     }
 
     if (showAddFriend) {
