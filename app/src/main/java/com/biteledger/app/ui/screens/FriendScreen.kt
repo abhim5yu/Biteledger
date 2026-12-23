@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
@@ -152,6 +153,9 @@ fun FriendScreen(
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
+    var editDetailsOpen by rememberSaveable { mutableStateOf(false) }
+    var editOriginalName by rememberSaveable { mutableStateOf(row.friend.name) }
+    var editSecondaryName by rememberSaveable { mutableStateOf(row.friend.secondaryName.orEmpty()) }
     var selectedDate by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
     var displayedMonth by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     val editing = entries.firstOrNull { it.id == editingId }
@@ -234,6 +238,15 @@ fun FriendScreen(
                     onClick = { menuOpen = true }
                 )
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Edit names") },
+                        onClick = {
+                            menuOpen = false
+                            editOriginalName = row.friend.name
+                            editSecondaryName = row.friend.secondaryName.orEmpty()
+                            editDetailsOpen = true
+                        }
+                    )
                     DropdownMenuItem(
                         text = { Text("Remove friend", color = scheme.error) },
                         leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = scheme.error) },
@@ -539,6 +552,48 @@ fun FriendScreen(
             },
             dismissButton = {
                 TextButton(onClick = { closePayment() }) { Text("Cancel", color = pc.onSurfaceVariant) }
+            }
+        )
+    }
+
+    if (editDetailsOpen) {
+        AlertDialog(
+            onDismissRequest = { editDetailsOpen = false },
+            containerColor = pc.container,
+            titleContentColor = pc.onSurface,
+            textContentColor = pc.onSurfaceVariant,
+            title = { Text("Edit person") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = editOriginalName,
+                        onValueChange = { editOriginalName = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Original name") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+                    )
+                    OutlinedTextField(
+                        value = editSecondaryName,
+                        onValueChange = { editSecondaryName = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Display name (optional)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        vm.updateFriendDetails(friendId, editOriginalName, editSecondaryName)
+                        editDetailsOpen = false
+                    },
+                    enabled = editOriginalName.isNotBlank()
+                ) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editDetailsOpen = false }) { Text("Cancel") }
             }
         )
     }
