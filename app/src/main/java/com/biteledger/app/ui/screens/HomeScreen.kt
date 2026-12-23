@@ -166,7 +166,7 @@ fun HomeScreen(
 
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 176.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item {
@@ -542,7 +542,7 @@ private fun HomeFriendItem(row: FriendRow, onQuick: (Long) -> Unit, onOpen: (Lon
                 }
                 if (!originalName.equals("Myself", ignoreCase = true)) {
                     Text(
-                        if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed),
+                        if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} ${if (row.advanceDays == 1) "day" else "days"} remaining" else statusText(row.owed),
                         style = M3Type.bodyMedium.copy(fontWeight = if (owing) FontWeight.SemiBold else FontWeight.Normal),
                         color = if (owing) semantic.owedAccent else muted
                     )
