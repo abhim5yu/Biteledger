@@ -12,6 +12,9 @@ interface BiteDao {
     @Query("SELECT * FROM friends ORDER BY name COLLATE NOCASE")
     fun friends(): Flow<List<FriendEntity>>
 
+    @Query("SELECT * FROM friends WHERE id = :friendId LIMIT 1")
+    suspend fun friendById(friendId: Long): FriendEntity?
+
     @Query("SELECT * FROM entries")
     fun entries(): Flow<List<EntryEntity>>
 
@@ -29,6 +32,9 @@ interface BiteDao {
 
     @Insert
     suspend fun insertEntry(entry: EntryEntity): Long
+
+    @Update
+    suspend fun updateFriend(friend: FriendEntity)
 
     @Update
     suspend fun updateEntry(entry: EntryEntity)
