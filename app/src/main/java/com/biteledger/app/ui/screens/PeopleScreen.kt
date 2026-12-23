@@ -82,7 +82,10 @@ fun PeopleScreen(
                             InitialsAvatar(name, size = 40.dp)
                             Spacer(Modifier.width(13.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
+                                Text(displayName(row.friend.secondaryName?.takeIf { it.isNotBlank() } ?: row.friend.name), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
+                                if (!row.friend.secondaryName.isNullOrBlank()) {
+                                    Text(name, fontSize = 12.sp, color = scheme.onSurfaceVariant)
+                                }
                                 Spacer(Modifier.height(4.dp))
                                 Text(if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                             }
