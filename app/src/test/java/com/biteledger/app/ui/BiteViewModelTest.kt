@@ -89,6 +89,33 @@ class BiteViewModelTest {
     }
 
     @Test
+    fun orderDailyGroups_pinsLatestAddAtTopAndLatestUndoAtBottom() {
+        val rows = listOf(
+            FriendRow(FriendEntity(id = 1, name = "Zulu", lastDailyActionAt = 30, lastDailyActionAdded = true), 0, true),
+            FriendRow(FriendEntity(id = 2, name = "Alpha"), 0, true),
+            FriendRow(FriendEntity(id = 3, name = "Charlie", lastDailyActionAt = 40, lastDailyActionAdded = false), 0, false),
+            FriendRow(FriendEntity(id = 4, name = "Bravo"), 0, false)
+        )
+
+        val (added, notAdded) = orderDailyGroups(rows)
+
+        assertEquals(listOf(1L, 2L), added.map { it.friend.id })
+        assertEquals(listOf(4L, 3L), notAdded.map { it.friend.id })
+    }
+
+    @Test
+    fun orderDailyGroups_sortsBySecondaryNameWhenPresent() {
+        val rows = listOf(
+            FriendRow(FriendEntity(id = 1, name = "Original Z", secondaryName = "Beta"), 0, false),
+            FriendRow(FriendEntity(id = 2, name = "Original A", secondaryName = "Alpha"), 0, false)
+        )
+
+        val (_, notAdded) = orderDailyGroups(rows)
+
+        assertEquals(listOf(2L, 1L), notAdded.map { it.friend.id })
+    }
+
+    @Test
     fun receive_addsPaymentEntryWithoutChangingFoodEntries() = runTest(dispatcher) {
         runCurrent()
         viewModel.addFood(friendId = 10L)
@@ -111,6 +138,7 @@ class BiteViewModelTest {
 
         override fun friends(): Flow<List<FriendEntity>> = friendRows
         override fun entries(): Flow<List<EntryEntity>> = entryRows
+        override suspend fun friendById(friendId: Long): FriendEntity? = friendRows.value.firstOrNull { it.id == friendId }
         override fun entriesFor(friendId: Long): Flow<List<EntryEntity>> =
             MutableStateFlow(entryRows.value.filter { it.friendId == friendId })
 
@@ -128,6 +156,10 @@ class BiteViewModelTest {
             val id = nextFriendId++
             friendRows.value = friendRows.value + friend.copy(id = id)
             return id
+        }
+
+        override suspend fun updateFriend(friend: FriendEntity) {
+            friendRows.value = friendRows.value.map { if (it.id == friend.id) friend else it }
         }
 
         override suspend fun insertEntry(entry: EntryEntity): Long {
