@@ -35,6 +35,31 @@ fun displayName(raw: String): String =
         w.replaceFirstChar { it.uppercase() }
     }
 
+/**
+ * Orders Home groups with the most recent add pinned first and the most recent undo
+ * pinned last. All remaining people are alphabetically ordered by their visible name.
+ */
+fun orderDailyGroups(rows: List<FriendRow>): Pair<List<FriendRow>, List<FriendRow>> {
+    fun sortName(row: FriendRow): String =
+        row.friend.secondaryName?.takeIf { it.isNotBlank() } ?: row.friend.name
+
+    val added = rows.filter { it.foodToday }
+    val notAdded = rows.filterNot { it.foodToday }
+    val latestAdded = added
+        .filter { it.friend.lastDailyActionAdded && it.friend.lastDailyActionAt > 0 }
+        .maxByOrNull { it.friend.lastDailyActionAt }
+    val latestUndone = notAdded
+        .filter { !it.friend.lastDailyActionAdded && it.friend.lastDailyActionAt > 0 }
+        .maxByOrNull { it.friend.lastDailyActionAt }
+
+    val addedSorted = added.filterNot { it.friend.id == latestAdded?.friend?.id }
+        .sortedBy { sortName(it).lowercase(Locale.ROOT) }
+    val notAddedSorted = notAdded.filterNot { it.friend.id == latestUndone?.friend?.id }
+        .sortedBy { sortName(it).lowercase(Locale.ROOT) }
+
+    return (listOfNotNull(latestAdded) + addedSorted) to (notAddedSorted + listOfNotNull(latestUndone))
+}
+
 /** Number only, e.g. 1,250 (no rupee sign). */
 fun amountText(amount: Int): String =
     NumberFormat.getIntegerInstance(Locale.forLanguageTag("en-IN")).format(kotlin.math.abs(amount))
