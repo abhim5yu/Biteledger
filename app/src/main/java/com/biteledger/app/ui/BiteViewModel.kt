@@ -75,10 +75,22 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
 
     fun entriesFor(friendId: Long): Flow<List<EntryEntity>> = dao.entriesFor(friendId)
 
-    fun addFriend(name: String) {
+    fun addFriend(name: String, secondaryName: String = "") {
         val clean = displayName(name)
         if (clean.isEmpty()) return
-        viewModelScope.launch { dao.insertFriend(FriendEntity(name = clean)) }
+        val secondary = secondaryName.trim().takeIf { it.isNotEmpty() }?.let(::displayName)
+        viewModelScope.launch { dao.insertFriend(FriendEntity(name = clean, secondaryName = secondary)) }
+    }
+
+    fun updateFriendDetails(friendId: Long, name: String, secondaryName: String) {
+        val clean = displayName(name)
+        if (clean.isEmpty()) return
+        val secondary = secondaryName.trim().takeIf { it.isNotEmpty() }?.let(::displayName)
+        viewModelScope.launch {
+            dao.friendById(friendId)?.let { current ->
+                dao.updateFriend(current.copy(name = clean, secondaryName = secondary))
+            }
+        }
     }
 
     fun addFood(friendId: Long, amount: Int = FOOD_PRICE, note: String = "Food", timestamp: Long = System.currentTimeMillis()) {
@@ -112,12 +124,15 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
                 val start = today.atStartOfDay(zone).toInstant().toEpochMilli()
                 val end = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
                 val existingId = dao.foodEntryIdBetween(friendId, start, end)
+                val actionTime = System.currentTimeMillis()
                 if (existingId != null) {
                     dao.deleteEntryById(existingId)
+                    dao.friendById(friendId)?.let { dao.updateFriend(it.copy(lastDailyActionAt = actionTime, lastDailyActionAdded = false)) }
                 } else {
                     val id = dao.insertEntry(
-                        EntryEntity(friendId = friendId, type = TYPE_FOOD, amount = FOOD_PRICE, note = "Food", timestamp = System.currentTimeMillis())
+                        EntryEntity(friendId = friendId, type = TYPE_FOOD, amount = FOOD_PRICE, note = "Food", timestamp = actionTime)
                     )
+                    dao.friendById(friendId)?.let { dao.updateFriend(it.copy(lastDailyActionAt = actionTime, lastDailyActionAdded = true)) }
                     _events.emit(UndoEvent(id, "${money(FOOD_PRICE)} added"))
                 }
             }
