@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -71,6 +72,7 @@ import com.biteledger.app.ui.FriendRow
 import com.biteledger.app.ui.components.InitialsAvatar
 import com.biteledger.app.ui.displayName
 import com.biteledger.app.ui.money
+import com.biteledger.app.ui.orderDailyGroups
 import com.biteledger.app.ui.relativeDateText
 import com.biteledger.app.ui.statusText
 import com.biteledger.app.ui.theme.M3Type
@@ -102,17 +104,22 @@ fun HomeScreen(
     onSettings: () -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
+    var secondaryName by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("All") }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var showAddFriend by rememberSaveable { mutableStateOf(false) }
-    val visibleFriends = when (filter) {
+    val filteredFriends = when (filter) {
         "Owed" -> friends.filter { it.owed > 0 }
         "Settled" -> friends.filter { it.owed <= 0 }
         else -> friends
     }.filter { row ->
-        searchQuery.isBlank() || displayName(row.friend.name).contains(searchQuery.trim(), ignoreCase = true)
-    }.sortedByDescending { row -> displayName(row.friend.name).equals("Myself", ignoreCase = true) }
+        val query = searchQuery.trim()
+        query.isBlank() || displayName(row.friend.name).contains(query, ignoreCase = true) ||
+            row.friend.secondaryName?.let { displayName(it).contains(query, ignoreCase = true) } == true
+    }
+    val (addedToday, notAddedToday) = orderDailyGroups(filteredFriends)
+    val visibleCount = filteredFriends.size
     val friendNames = friends.associate { it.friend.id to displayName(it.friend.name) }
     val recentEntries = entries.sortedByDescending { it.timestamp }.take(2)
     val scheme = MaterialTheme.colorScheme
@@ -304,14 +311,14 @@ fun HomeScreen(
                             color = scheme.onSurface
                         )
                         Text(
-                            "${visibleFriends.size} total",
+                            "${visibleCount} total",
                             style = M3Type.labelMedium,
                             color = muted
                         )
                     }
                 }
 
-                if (visibleFriends.isEmpty()) {
+                if (filteredFriends.isEmpty()) {
                     item {
                         EmptyFriendsState(
                             hasFriends = friends.isNotEmpty(),
@@ -319,100 +326,16 @@ fun HomeScreen(
                         )
                     }
                 } else {
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            visibleFriends.forEachIndexed { index, row ->
-                                val personName = displayName(row.friend.name)
-                                val owing = row.owed > 0
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = segmentShape(index, visibleFriends.size),
-                                    color = scheme.surfaceContainer,
-                                    tonalElevation = 0.dp,
-                                    shadowElevation = 0.dp,
-                                    onClick = { onOpen(row.friend.id) }
-                                ) {
-                                    Row(
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(min = 68.dp)
-                                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        InitialsAvatar(
-                                            personName,
-                                            size = 40.dp,
-                                            containerColor = semantic.avatarContainer,
-                                            contentColor = semantic.avatarText
-                                        )
-                                        Spacer(Modifier.width(12.dp))
-                                        Column(Modifier.weight(1f)) {
-                                            Text(
-                                                personName,
-                                                style = M3Type.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                                color = scheme.onSurface,
-                                                maxLines = 1
-                                            )
-                                            if (!personName.equals("Myself", ignoreCase = true)) {
-                                                Text(
-                                                    if (row.owed < 0) {
-                                                        "${statusText(row.owed)} · ${row.advanceDays} days remaining"
-                                                    } else {
-                                                        statusText(row.owed)
-                                                    },
-                                                    style = M3Type.bodyMedium.copy(
-                                                        fontWeight = if (owing) FontWeight.SemiBold else FontWeight.Normal
-                                                    ),
-                                                    color = if (owing) semantic.owedAccent else muted
-                                                )
-                                            }
-                                        }
-                                        Spacer(Modifier.width(12.dp))
-                                        if (row.foodToday) {
-                                            Surface(
-                                                onClick = { onQuick(row.friend.id) },
-                                                modifier = Modifier.height(32.dp),
-                                                shape = CircleShape,
-                                                color = scheme.surfaceVariant,
-                                                contentColor = muted
-                                            ) {
-                                                Row(
-                                                    Modifier.padding(horizontal = 10.dp),
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.Center
-                                                ) {
-                                                    Icon(
-                                                        Icons.Outlined.EventAvailable,
-                                                        contentDescription = "Added today",
-                                                        modifier = Modifier.size(17.dp)
-                                                    )
-                                                    Spacer(Modifier.width(6.dp))
-                                                    Text("Added today", style = M3Type.labelMedium, color = muted)
-                                                }
-                                            }
-                                        } else {
-                                            FilledTonalButton(
-                                                onClick = { onQuick(row.friend.id) },
-                                                modifier = Modifier.height(32.dp),
-                                                shape = CircleShape,
-                                                contentPadding = PaddingValues(horizontal = 12.dp),
-                                                colors = ButtonDefaults.filledTonalButtonColors(
-                                                    containerColor = semantic.buttonTonalContainer,
-                                                    contentColor = semantic.buttonTonalContent
-                                                )
-                                            ) {
-                                                Icon(
-                                                    Icons.Rounded.Add,
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(16.dp)
-                                                )
-                                                Spacer(Modifier.width(4.dp))
-                                                Text("Add", style = M3Type.labelLarge)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                    if (addedToday.isNotEmpty()) {
+                        item { DailyGroupHeader("Added today", addedToday.size) }
+                        items(addedToday, key = { it.friend.id }) { row ->
+                            HomeFriendItem(row = row, onQuick = onQuick, onOpen = onOpen)
+                        }
+                    }
+                    if (notAddedToday.isNotEmpty()) {
+                        item { DailyGroupHeader("Not added today", notAddedToday.size) }
+                        items(notAddedToday, key = { it.friend.id }) { row ->
+                            HomeFriendItem(row = row, onQuick = onQuick, onOpen = onOpen)
                         }
                     }
                 }
@@ -537,7 +460,7 @@ fun HomeScreen(
 
     if (showAddFriend) {
         AlertDialog(
-            onDismissRequest = { showAddFriend = false },
+            onDismissRequest = { showAddFriend = false; name = ""; secondaryName = "" },
             containerColor = scheme.surface,
             title = { Text("Add a friend") },
             text = {
@@ -549,20 +472,109 @@ fun HomeScreen(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
                 )
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = secondaryName,
+                    onValueChange = { secondaryName = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Display name (optional)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+                )
             },
             confirmButton = {
                 TextButton(onClick = {
                     if (name.isNotBlank()) {
-                        onAdd(name)
+                        onAdd(name, secondaryName)
                         name = ""
+                        secondaryName = ""
                         showAddFriend = false
                     }
                 }) { Text("Add person") }
             },
             dismissButton = {
-                TextButton(onClick = { showAddFriend = false }) { Text("Cancel") }
+                TextButton(onClick = { showAddFriend = false; name = ""; secondaryName = "" }) { Text("Cancel") }
             }
         )
+    }
+}
+
+@Composable
+private fun DailyGroupHeader(title: String, count: Int) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(title, style = M3Type.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
+        Text("$count", style = M3Type.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun HomeFriendItem(row: FriendRow, onQuick: (Long) -> Unit, onOpen: (Long) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val semantic = biteColors()
+    val muted = scheme.onSurfaceVariant
+    val primaryName = displayName(row.friend.secondaryName?.takeIf { it.isNotBlank() } ?: row.friend.name)
+    val originalName = displayName(row.friend.name)
+    val owing = row.owed > 0
+    Surface(
+        modifier = Modifier.fillMaxWidth().animateItem(),
+        shape = RoundedCornerShape(16.dp),
+        color = scheme.surfaceContainer,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        onClick = { onOpen(row.friend.id) }
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            InitialsAvatar(primaryName, size = 40.dp, containerColor = semantic.avatarContainer, contentColor = semantic.avatarText)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(primaryName, style = M3Type.titleMedium.copy(fontWeight = FontWeight.SemiBold), color = scheme.onSurface, maxLines = 1)
+                if (!originalName.equals(primaryName, ignoreCase = true)) {
+                    Text(originalName, style = M3Type.bodySmall, color = muted, maxLines = 1)
+                }
+                if (!originalName.equals("Myself", ignoreCase = true)) {
+                    Text(
+                        if (row.owed < 0) "${statusText(row.owed)} · ${row.advanceDays} days remaining" else statusText(row.owed),
+                        style = M3Type.bodyMedium.copy(fontWeight = if (owing) FontWeight.SemiBold else FontWeight.Normal),
+                        color = if (owing) semantic.owedAccent else muted
+                    )
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            if (row.foodToday) {
+                Surface(
+                    onClick = { onQuick(row.friend.id) },
+                    modifier = Modifier.height(32.dp),
+                    shape = CircleShape,
+                    color = scheme.surfaceVariant,
+                    contentColor = muted
+                ) {
+                    Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                        Icon(Icons.Outlined.EventAvailable, contentDescription = "Undo today's food", modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Added today", style = M3Type.labelMedium, color = muted)
+                    }
+                }
+            } else {
+                FilledTonalButton(
+                    onClick = { onQuick(row.friend.id) },
+                    modifier = Modifier.height(32.dp),
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = semantic.buttonTonalContainer, contentColor = semantic.buttonTonalContent)
+                ) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Add", style = M3Type.labelLarge)
+                }
+            }
+        }
     }
 }
 
