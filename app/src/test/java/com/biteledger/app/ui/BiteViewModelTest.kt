@@ -107,9 +107,9 @@ class BiteViewModelTest {
     @Test
     fun orderDailyGroups_pinsLatestAddAtTopAndLatestUndoAtBottom() {
         val rows = listOf(
-            FriendRow(FriendEntity(id = 1, name = "Zulu", lastDailyActionAt = 30, lastDailyActionAdded = true), 0, true),
+            FriendRow(FriendEntity(id = 1, name = "Zulu", lastDailyActionAt = System.currentTimeMillis(), lastDailyActionAdded = true), 0, true),
             FriendRow(FriendEntity(id = 2, name = "Alpha"), 0, true),
-            FriendRow(FriendEntity(id = 3, name = "Charlie", lastDailyActionAt = 40, lastDailyActionAdded = false), 0, false),
+            FriendRow(FriendEntity(id = 3, name = "Charlie", lastDailyActionAt = System.currentTimeMillis() + 1, lastDailyActionAdded = false), 0, false),
             FriendRow(FriendEntity(id = 4, name = "Bravo"), 0, false)
         )
 
