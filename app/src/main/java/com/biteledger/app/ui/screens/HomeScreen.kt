@@ -336,7 +336,7 @@ fun HomeScreen(
                     if (notAddedToday.isNotEmpty()) {
                         item { DailyGroupHeader("Not added today", notAddedToday.size) }
                         items(notAddedToday, key = { it.friend.id }) { row ->
-                            HomeFriendItem(row = row, onQuick = onQuick, onOpen = onOpen)
+                            HomeFriendItem(row = row, onQuick = onQuick, onOpen = onOpen, modifier = Modifier.animateItem())
                         }
                     }
                 }
