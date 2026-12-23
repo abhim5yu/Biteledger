@@ -142,7 +142,7 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .then(if (selected != null) Modifier.navigationBarsPadding() else Modifier)
-                    .padding(16.dp)
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (selected == null) 88.dp else 16.dp)
             )
         }
     }
