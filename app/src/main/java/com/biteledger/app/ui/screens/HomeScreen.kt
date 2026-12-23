@@ -329,7 +329,7 @@ fun HomeScreen(
                     if (addedToday.isNotEmpty()) {
                         item { DailyGroupHeader("Added today", addedToday.size) }
                         items(addedToday, key = { it.friend.id }) { row ->
-                            HomeFriendItem(row = row, onQuick = onQuick, onOpen = onOpen)
+                            HomeFriendItem(row = row, onQuick = onQuick, onOpen = onOpen, modifier = Modifier.animateItem())
                         }
                     }
                     if (notAddedToday.isNotEmpty()) {
@@ -512,7 +512,7 @@ private fun DailyGroupHeader(title: String, count: Int) {
 }
 
 @Composable
-private fun HomeFriendItem(row: FriendRow, onQuick: (Long) -> Unit, onOpen: (Long) -> Unit) {
+private fun HomeFriendItem(row: FriendRow, onQuick: (Long) -> Unit, onOpen: (Long) -> Unit, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     val semantic = biteColors()
     val muted = scheme.onSurfaceVariant
@@ -520,7 +520,7 @@ private fun HomeFriendItem(row: FriendRow, onQuick: (Long) -> Unit, onOpen: (Lon
     val originalName = displayName(row.friend.name)
     val owing = row.owed > 0
     Surface(
-        modifier = Modifier.fillMaxWidth().animateItem(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = scheme.surfaceContainer,
         tonalElevation = 0.dp,
