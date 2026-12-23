@@ -4,6 +4,8 @@ import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -43,13 +45,18 @@ fun orderDailyGroups(rows: List<FriendRow>): Pair<List<FriendRow>, List<FriendRo
     fun sortName(row: FriendRow): String =
         row.friend.secondaryName?.takeIf { it.isNotBlank() } ?: row.friend.name
 
+    val today = LocalDate.now(ZoneId.systemDefault())
+    fun actionWasToday(row: FriendRow): Boolean =
+        row.friend.lastDailyActionAt > 0 &&
+            Instant.ofEpochMilli(row.friend.lastDailyActionAt).atZone(ZoneId.systemDefault()).toLocalDate() == today
+
     val added = rows.filter { it.foodToday }
     val notAdded = rows.filterNot { it.foodToday }
     val latestAdded = added
-        .filter { it.friend.lastDailyActionAdded && it.friend.lastDailyActionAt > 0 }
+        .filter { it.friend.lastDailyActionAdded && actionWasToday(it) }
         .maxByOrNull { it.friend.lastDailyActionAt }
     val latestUndone = notAdded
-        .filter { !it.friend.lastDailyActionAdded && it.friend.lastDailyActionAt > 0 }
+        .filter { !it.friend.lastDailyActionAdded && actionWasToday(it) }
         .maxByOrNull { it.friend.lastDailyActionAt }
 
     val addedSorted = added.filterNot { it.friend.id == latestAdded?.friend?.id }
