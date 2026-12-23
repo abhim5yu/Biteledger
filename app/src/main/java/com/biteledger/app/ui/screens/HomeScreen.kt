@@ -312,8 +312,11 @@ fun HomeScreen(
                             color = scheme.onSurface
                         )
                         Text(
-                            "${visibleCount} total",
-                            style = M3Type.labelMedium,
+                            "${addedToday.size}/$visibleCount",
+                            style = M3Type.labelMedium.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                fontFeatureSettings = "tnum"
+                            ),
                             color = muted
                         )
                     }
@@ -328,13 +331,13 @@ fun HomeScreen(
                     }
                 } else {
                     if (addedToday.isNotEmpty()) {
-                        item { DailyGroupHeader("Added today", addedToday.size) }
+                        item { DailyGroupHeader("Added today") }
                         items(addedToday, key = { it.friend.id }) { row ->
                             HomeFriendItem(row = row, onQuick = onQuick, onOpen = onOpen, modifier = Modifier.animateItem())
                         }
                     }
                     if (notAddedToday.isNotEmpty()) {
-                        item { DailyGroupHeader("Not added today", notAddedToday.size) }
+                        item { DailyGroupHeader("Not added today") }
                         items(notAddedToday, key = { it.friend.id }) { row ->
                             HomeFriendItem(row = row, onQuick = onQuick, onOpen = onOpen, modifier = Modifier.animateItem())
                         }
@@ -501,15 +504,13 @@ fun HomeScreen(
 }
 
 @Composable
-private fun DailyGroupHeader(title: String, count: Int) {
-    Row(
-        Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(title, style = M3Type.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
-        Text("$count", style = M3Type.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+private fun DailyGroupHeader(title: String) {
+    Text(
+        title,
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp),
+        style = M3Type.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+        color = MaterialTheme.colorScheme.onSurface
+    )
 }
 
 @Composable
