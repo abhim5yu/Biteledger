@@ -96,7 +96,7 @@ fun HomeScreen(
     friends: List<FriendRow>,
     entries: List<EntryEntity>,
     total: Int,
-    onAdd: (String) -> Unit,
+    onAdd: (String, String) -> Unit,
     onQuick: (Long) -> Unit,
     onOpen: (Long) -> Unit,
     onPeople: () -> Unit,
