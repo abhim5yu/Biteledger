@@ -159,11 +159,25 @@ class BiteViewModel(private val dao: BiteDao) : ViewModel() {
     }
 
     fun deleteEntry(entry: EntryEntity) {
-        viewModelScope.launch { dao.deleteEntry(entry) }
+        viewModelScope.launch {
+            dao.deleteEntry(entry)
+            markDailyFoodUndoneIfToday(entry)
+        }
     }
 
     fun undo(entryId: Long) {
-        viewModelScope.launch { dao.deleteEntryById(entryId) }
+        viewModelScope.launch {
+            val entry = dao.entryById(entryId) ?: return@launch
+            dao.deleteEntryById(entryId)
+            markDailyFoodUndoneIfToday(entry)
+        }
+    }
+
+    private suspend fun markDailyFoodUndoneIfToday(entry: EntryEntity) {
+        if (entry.type != TYPE_FOOD || dayOf(entry.timestamp) != LocalDate.now(ZoneId.systemDefault())) return
+        dao.friendById(entry.friendId)?.let {
+            dao.updateFriend(it.copy(lastDailyActionAt = System.currentTimeMillis(), lastDailyActionAdded = false))
+        }
     }
 
     fun removeFriend(friendId: Long) {
