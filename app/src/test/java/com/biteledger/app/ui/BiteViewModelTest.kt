@@ -75,6 +75,22 @@ class BiteViewModelTest {
     }
 
     @Test
+    fun toggleDailyFood_persistsLatestAddAndUndoDirection() = runTest(dispatcher) {
+        dao.friendRows.value = listOf(FriendEntity(id = 10L, name = "Person"))
+        runCurrent()
+
+        viewModel.toggleDailyFood(10L)
+        runCurrent()
+        assertEquals(true, dao.friendRows.value.first { it.id == 10L }.lastDailyActionAdded)
+
+        viewModel.toggleDailyFood(10L)
+        runCurrent()
+        val undone = dao.friendRows.value.first { it.id == 10L }
+        assertEquals(false, undone.lastDailyActionAdded)
+        assertEquals(true, undone.lastDailyActionAt > 0)
+    }
+
+    @Test
     fun addFoodOnDate_calledTwice_createsOnlyOneDailyEntry() = runTest(dispatcher) {
         runCurrent()
         val date = LocalDate.now()
@@ -139,6 +155,7 @@ class BiteViewModelTest {
         override fun friends(): Flow<List<FriendEntity>> = friendRows
         override fun entries(): Flow<List<EntryEntity>> = entryRows
         override suspend fun friendById(friendId: Long): FriendEntity? = friendRows.value.firstOrNull { it.id == friendId }
+        override suspend fun entryById(entryId: Long): EntryEntity? = entryRows.value.firstOrNull { it.id == entryId }
         override fun entriesFor(friendId: Long): Flow<List<EntryEntity>> =
             MutableStateFlow(entryRows.value.filter { it.friendId == friendId })
 
