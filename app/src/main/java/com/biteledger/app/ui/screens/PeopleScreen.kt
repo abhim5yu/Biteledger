@@ -79,7 +79,7 @@ fun PeopleScreen(
                     val name = displayName(row.friend.name)
                     CleanLedgerCard(padding = 15.dp, onClick = { onOpen(row.friend.id) }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            InitialsAvatar(name, size = 40.dp)
+                            InitialsAvatar(displayName(row.friend.secondaryName?.takeIf { it.isNotBlank() } ?: row.friend.name), size = 40.dp)
                             Spacer(Modifier.width(13.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(displayName(row.friend.secondaryName?.takeIf { it.isNotBlank() } ?: row.friend.name), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
