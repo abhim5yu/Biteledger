@@ -62,7 +62,7 @@ class GPayNotificationListener : NotificationListenerService() {
         private val seen = LinkedHashSet<String>()
 
         // Currency is required to avoid interpreting unrelated numbers as payment amounts.
-        private val RECEIVED_REGEX = Regex("""(?i)\\b(received|credited|paid you|sent you)\\b""")
+        private val RECEIVED_REGEX = Regex("""(?i)\b(received|credited|paid you|sent you)\b""")
         private val AMOUNT_REGEX = Regex(
             """(?i)(?:₹|rs\.?|inr)\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)"""
         )
