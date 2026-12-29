@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import com.biteledger.app.BuildConfig
 import java.math.BigDecimal
 import java.util.LinkedHashSet
 import java.util.Locale
@@ -26,6 +27,7 @@ class GPayNotificationListener : NotificationListenerService() {
                 ?: extras.getCharSequence(Notification.EXTRA_TEXT)
             )?.toString()?.trim().orEmpty()
         if (title.isBlank() && body.isBlank()) return
+        if (BuildConfig.DEBUG) Log.d(TAG, "GPay notification title=[${title}] body=[${body}]")
 
         val combined = listOf(title, body).filter { it.isNotBlank() }.joinToString(" ")
         if (!RECEIVED_REGEX.containsMatchIn(combined)) return
