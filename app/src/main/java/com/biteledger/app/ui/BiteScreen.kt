@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.biteledger.app.payment.PaymentMatchBus
 import com.biteledger.app.ui.screens.AppBottomNavigation
 import com.biteledger.app.ui.screens.FriendScreen
 import com.biteledger.app.ui.screens.HistoryScreen
@@ -41,6 +42,7 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
     val friends by vm.friends.collectAsStateWithLifecycle()
     val total by vm.totalOwed.collectAsStateWithLifecycle()
     val entries by vm.allEntries.collectAsStateWithLifecycle()
+    val paymentMatches by PaymentMatchBus.matches.collectAsStateWithLifecycle()
     val current = friends.firstOrNull { it.friend.id == selected }
 
     val snackbar = remember { SnackbarHostState() }
@@ -48,6 +50,12 @@ fun BiteScreen(vm: BiteViewModel, theme: String, onTheme: (String) -> Unit) {
 
     BackHandler(enabled = selected != null || tab != "Home") {
         if (selected != null) selected = null else tab = "Home"
+    }
+
+    LaunchedEffect(paymentMatches.firstOrNull()?.id) {
+        paymentMatches.firstOrNull()?.let { payment ->
+            snackbar.showSnackbar("Google Pay: ₹${payment.amount.toPlainString()} received from ${payment.payer}")
+        }
     }
 
     LaunchedEffect(vm) {
