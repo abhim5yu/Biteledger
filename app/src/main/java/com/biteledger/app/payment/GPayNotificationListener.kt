@@ -28,6 +28,7 @@ class GPayNotificationListener : NotificationListenerService() {
         if (title.isBlank() && body.isBlank()) return
 
         val combined = listOf(title, body).filter { it.isNotBlank() }.joinToString(" ")
+        if (!RECEIVED_REGEX.containsMatchIn(combined)) return
         val config = PaymentFilterConfig.load(this)
         val payer = config.allowedPayers.firstOrNull { combined.contains(it, ignoreCase = true) } ?: return
         val amount = AMOUNT_REGEX.find(combined)?.groupValues?.getOrNull(1)
@@ -35,7 +36,7 @@ class GPayNotificationListener : NotificationListenerService() {
         if (!config.accepts(amount)) return
 
         val normalizedPayer = payer.trim()
-        val fingerprint = "${normalizedPayer.lowercase(Locale.ROOT)}|${amount.stripTrailingZeros().toPlainString()}|${combined.lowercase(Locale.ROOT)}"
+        val fingerprint = "${sbn.key}|${normalizedPayer.lowercase(Locale.ROOT)}|${amount.stripTrailingZeros().toPlainString()}"
         synchronized(seen) {
             if (!seen.add(fingerprint)) return
             if (seen.size > MAX_DEDUPLICATION_ENTRIES) {
@@ -61,6 +62,7 @@ class GPayNotificationListener : NotificationListenerService() {
         private val seen = LinkedHashSet<String>()
 
         // Currency is required to avoid interpreting unrelated numbers as payment amounts.
+        private val RECEIVED_REGEX = Regex("""(?i)\\b(received|credited|paid you|sent you)\\b""")
         private val AMOUNT_REGEX = Regex(
             """(?i)(?:₹|rs\.?|inr)\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)"""
         )
