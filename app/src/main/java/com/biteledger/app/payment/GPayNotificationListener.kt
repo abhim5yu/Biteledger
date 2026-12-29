@@ -36,7 +36,7 @@ class GPayNotificationListener : NotificationListenerService() {
         if (!config.accepts(amount)) return
 
         val normalizedPayer = payer.trim()
-        val fingerprint = "${sbn.key}|${normalizedPayer.lowercase(Locale.ROOT)}|${amount.stripTrailingZeros().toPlainString()}"
+        val fingerprint = "${sbn.key}|${amount.stripTrailingZeros().toPlainString()}|${combined.lowercase(Locale.ROOT).trim()}"
         synchronized(seen) {
             if (!seen.add(fingerprint)) return
             if (seen.size > MAX_DEDUPLICATION_ENTRIES) {
