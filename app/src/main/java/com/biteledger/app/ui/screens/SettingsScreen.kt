@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.biteledger.app.BuildConfig
+import com.biteledger.app.ui.screens.PaymentFilterSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -256,6 +257,8 @@ fun SettingsScreen(
                 }
             }
         }
+
+        PaymentFilterSettings()
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("About", fontSize = 18.sp, fontWeight = FontWeight.Bold)
