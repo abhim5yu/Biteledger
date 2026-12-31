@@ -473,23 +473,29 @@ fun HomeScreen(
             containerColor = scheme.surface,
             title = { Text("Add a friend") },
             text = {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
+                // AlertDialog's text slot stacks multiple direct children in one Box.
+                // Keep both fields in a Column so they receive separate vertical space.
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Friend's name") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
-                )
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = secondaryName,
-                    onValueChange = { secondaryName = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Display name (optional)") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
-                )
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Friend's name") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+                    )
+                    OutlinedTextField(
+                        value = secondaryName,
+                        onValueChange = { secondaryName = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Display name (optional)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+                    )
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
